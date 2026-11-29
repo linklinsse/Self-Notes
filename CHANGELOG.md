@@ -14,6 +14,9 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 ### Changed
 - Notes per row has its own button in the toolbar, next to the sort menu, showing the current choice (NOTE-21). It was hidden at the bottom of the sort menu.
 
+### Fixed
+- CI and the APK release no longer fail on the first refused download from Maven Central (`429 Too Many Requests`): Gradle runs again, up to 3 times. CI runs only the app's native unit tests, not Capacitor's own.
+
 ## [0.4.0] - 2026-11-27
 
 ### Added

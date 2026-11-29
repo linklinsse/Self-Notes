@@ -126,11 +126,13 @@ jobs:
           npm run build
           npx cap sync android
 
+      # Our tests only (:app): Capacitor's own unit tests would download their test libraries for
+      # nothing. The script retries when Maven Central refuses a download (429).
       - name: Native unit tests and debug APK
         working-directory: frontend/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest assembleDebug
+          ../../.github/scripts/gradle-retry.sh :app:testDebugUnitTest assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:

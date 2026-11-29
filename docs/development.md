@@ -57,7 +57,7 @@ npm --prefix frontend run android:sync          # vite build + cap sync android
 npm --prefix frontend run cap -- open android   # opens Android Studio
 
 # Or from the command line (JDK 21 and ANDROID_HOME needed):
-frontend/android/gradlew -p frontend/android testDebugUnitTest   # JVM tests of the native session
+frontend/android/gradlew -p frontend/android :app:testDebugUnitTest   # JVM tests of the session and widgets
 frontend/android/gradlew -p frontend/android assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
 adb install -r frontend/android/app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -83,7 +83,7 @@ adb shell am start -a android.intent.action.VIEW -d "selfnotes://notes/new?type=
 adb shell am start -a android.intent.action.VIEW -d "selfnotes://notes/<note id>" app.selfnotes
 ```
 
-**Widgets** are native Kotlin code (`frontend/android/app/src/main/java/app/selfnotes/widget/`, architecture §6.2). Install the debug build, sign in to the app, then long-press the home screen → Widgets → Self-Notes, and drag one out: its setup screen opens. A widget's refresh button refreshes it at once; otherwise WorkManager does every 15 minutes, and the app asks for a refresh after each change and when it leaves the screen. `testDebugUnitTest` also runs the widget tests (Markdown with the shared task-item fixtures, API calls, state changes).
+**Widgets** are native Kotlin code (`frontend/android/app/src/main/java/app/selfnotes/widget/`, architecture §6.2). Install the debug build, sign in to the app, then long-press the home screen → Widgets → Self-Notes, and drag one out: its setup screen opens. A widget's refresh button refreshes it at once; otherwise WorkManager does every 15 minutes, and the app asks for a refresh after each change and when it leaves the screen. `:app:testDebugUnitTest` also runs the widget tests (Markdown with the shared task-item fixtures, API calls, state changes).
 
 The widget setup screens use Jetpack Compose. The Compose BOM is pinned in `variables.gradle` to a version that still builds with `compileSdk 36` and the Android Gradle plugin used by Capacitor 8: newer Compose releases need `compileSdk 37` and AGP 9.1.
 
