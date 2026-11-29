@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   parseTaskItems,
+  checklistPreview,
   plainPreview,
   stripInline,
   taskProgress,
@@ -61,6 +62,23 @@ describe('tasklist', () => {
     expect(textToList('Milk\n\n- Bread\n- [x] Eggs\n2. Butter')).toBe(
       '- [ ] Milk\n- [ ] Bread\n- [x] Eggs\n- [ ] Butter',
     );
+  });
+
+  it('NOTE-9 NOTE-4: card checklist keeps the next lines of multiline items, plain text', () => {
+    const content = '- [ ] **Lait**\n  demi-écrémé\n  2 bouteilles\nUne ligne\n- [x] Pain\n\n  après une ligne vide\n```\n- [ ] code\n```\n  - [ ] Sous\n    détail\n   pas assez';
+    expect(checklistPreview(content)).toEqual([
+      { text: 'Lait\ndemi-écrémé\n2 bouteilles', checked: false },
+      { text: 'Pain', checked: true },
+      { text: 'Sous\ndétail', checked: false },
+    ]);
+  });
+
+  it('NOTE-9: card checklist keeps the first items only, each one short', () => {
+    const many = Array.from({ length: 9 }, (_, i) => `- [ ] Item ${i + 1}`).join('\n');
+    expect(checklistPreview(many).map((i) => i.text)).toEqual(['Item 1', 'Item 2', 'Item 3', 'Item 4', 'Item 5', 'Item 6']);
+    const [long] = checklistPreview(`- [ ] ${'a'.repeat(300)}`);
+    expect(long!.text).toHaveLength(120);
+    expect(long!.text.endsWith('…')).toBe(true);
   });
 
   it('counts progress', () => {

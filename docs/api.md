@@ -64,11 +64,16 @@ Base path: **`/api/v1`**. JSON everywhere. In development (`NODE_ENV=development
 ```json
 {
   "preview": "Milk · Bread · Eggs",
-  "items": { "checked": 1, "total": 3 }
+  "items": { "checked": 1, "total": 3 },
+  "checklist": [
+    { "text": "Milk\nsemi-skimmed", "checked": true },
+    { "text": "Bread", "checked": false },
+    { "text": "Eggs", "checked": false }
+  ]
 }
 ```
 
-`preview` is plain text without Markdown, at most 200 characters. `items` is the checklist progress shown on cards and widgets (WIDGET-4). It is `null` for `text` notes.
+`preview` is plain text without Markdown, at most 200 characters, on one line (list items are joined by ` · `): the widgets show it. `items` is the checklist progress shown on cards and widgets (WIDGET-4). `checklist` holds the first 6 items of a list note, in order, as plain text of at most 120 characters each; a multiline item (NOTE-4) keeps its next lines, joined by `\n`. The app's cards draw it as a small checklist (NOTE-9). `items` and `checklist` are `null` for `text` notes and for locked notes (NOTE-17).
 
 ## Endpoints
 

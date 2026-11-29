@@ -3,7 +3,7 @@ import type { Db } from '../../db.js';
 import { AppError, badRequest, forbidden, notFound } from '../../errors.js';
 import { isEncryptedContent } from '../../lib/encrypted-content.js';
 import { contentKey, searchKey, titleKey } from '../../lib/fold.js';
-import { plainPreview, taskProgress, textToList, toggleTaskItem } from '../../lib/tasklist.js';
+import { checklistPreview, plainPreview, taskProgress, textToList, toggleTaskItem } from '../../lib/tasklist.js';
 import { activeLinkWhere } from './access.js';
 import type {
   CreateNoteInput,
@@ -73,6 +73,7 @@ function toSummary(note: NoteWithRelations, member: MemberView): NoteSummaryDto 
     // NOTE-17: nothing is derived from encrypted content: only the title shows.
     preview: note.locked ? '' : plainPreview(note.content, note.type),
     items: note.type === 'list' && !note.locked ? taskProgress(note.content) : null,
+    checklist: note.type === 'list' && !note.locked ? checklistPreview(note.content) : null,
   };
 }
 

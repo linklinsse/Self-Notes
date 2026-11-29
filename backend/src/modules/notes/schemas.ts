@@ -38,6 +38,12 @@ export const NoteSummarySchema = z.object({
     .object({ checked: z.number().int(), total: z.number().int() })
     .nullable()
     .describe('Checklist progress, list notes only (null when locked)'),
+  checklist: z
+    .array(z.object({ text: z.string(), checked: z.boolean() }))
+    .nullable()
+    .describe(
+      'The first 6 items of a list note, in order, as plain text; a multiline item keeps its next lines, joined by a line break. Null for text notes and locked notes.',
+    ),
 });
 
 export const NoteListSchema = z.object({

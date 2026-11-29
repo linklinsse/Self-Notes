@@ -55,6 +55,8 @@ const ICONS: Record<string, ReactNode> = {
   ),
   checklist: <path d="M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17" />,
   text: <path d="M4 6h16M4 12h10M4 18h14" />,
+  /** NOTE-21: notes per row. */
+  grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
   eye: (
     <>
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
