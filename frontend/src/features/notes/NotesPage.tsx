@@ -133,55 +133,81 @@ export function NotesPage() {
             </button>
           ))}
         </div>
-        <Popover
-          align="end"
-          trigger={({ toggle, open }) => (
-            <button
-              type="button"
-              className={`sort-btn ${open ? 'is-open' : ''}`}
-              onClick={toggle}
-              aria-haspopup="menu"
-              aria-label={`Sort: ${NOTE_SORTS.find((s) => s.id === sort)!.label}`}
-            >
-              <Icon name="sort" size={18} />
-              <span>{NOTE_SORTS.find((s) => s.id === sort)!.label}</span>
-            </button>
-          )}
-        >
-          {(close) => (
-            <div className="menu" role="menu">
-              <p className="menu-title">Sort by</p>
-              {NOTE_SORTS.map((s) => (
-                <MenuItem
-                  key={s.id}
-                  icon={<Icon name={s.id === sort ? 'check' : 'sort'} />}
-                  onClick={() => {
-                    close();
-                    if (s.id !== sort) void updatePreferences({ noteSort: s.id });
-                  }}
-                >
-                  {s.label}
-                </MenuItem>
-              ))}
-              {/* NOTE-21: saved on this device. */}
-              <p className="menu-title">Notes per row</p>
-              <div className="per-row" role="group" aria-label="Notes per row">
-                {GRID_COLUMNS.map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    className={columns === n ? 'is-active' : ''}
-                    aria-pressed={columns === n}
-                    aria-label={n === 0 ? 'Automatic' : `${n} per row`}
-                    onClick={() => setColumns(n)}
+        <div className="toolbar-end">
+          <Popover
+            align="end"
+            trigger={({ toggle, open }) => (
+              <button
+                type="button"
+                className={`sort-btn ${open ? 'is-open' : ''}`}
+                onClick={toggle}
+                aria-haspopup="menu"
+                aria-label={`Sort: ${NOTE_SORTS.find((s) => s.id === sort)!.label}`}
+              >
+                <Icon name="sort" size={18} />
+                <span>{NOTE_SORTS.find((s) => s.id === sort)!.label}</span>
+              </button>
+            )}
+          >
+            {(close) => (
+              <div className="menu" role="menu">
+                <p className="menu-title">Sort by</p>
+                {NOTE_SORTS.map((s) => (
+                  <MenuItem
+                    key={s.id}
+                    icon={<Icon name={s.id === sort ? 'check' : 'sort'} />}
+                    onClick={() => {
+                      close();
+                      if (s.id !== sort) void updatePreferences({ noteSort: s.id });
+                    }}
                   >
-                    {n === 0 ? 'Auto' : n}
-                  </button>
+                    {s.label}
+                  </MenuItem>
                 ))}
               </div>
-            </div>
-          )}
-        </Popover>
+            )}
+          </Popover>
+          {/* NOTE-21: notes per row, saved on this device. */}
+          <Popover
+            align="end"
+            trigger={({ toggle, open }) => (
+              <button
+                type="button"
+                className={`sort-btn ${open ? 'is-open' : ''}`}
+                onClick={toggle}
+                aria-haspopup="menu"
+                aria-label={`Notes per row: ${columns === 0 ? 'automatic' : columns}`}
+                title="Notes per row"
+              >
+                <Icon name="grid" size={18} />
+                <span>{columns === 0 ? 'Auto' : columns}</span>
+              </button>
+            )}
+          >
+            {(close) => (
+              <div className="menu" role="menu">
+                <p className="menu-title">Notes per row</p>
+                <div className="per-row" role="group" aria-label="Notes per row">
+                  {GRID_COLUMNS.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={columns === n ? 'is-active' : ''}
+                      aria-pressed={columns === n}
+                      aria-label={n === 0 ? 'Automatic' : `${n} per row`}
+                      onClick={() => {
+                        setColumns(n);
+                        close();
+                      }}
+                    >
+                      {n === 0 ? 'Auto' : n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Popover>
+        </div>
       </div>
 
       {(categories.data?.length ?? 0) > 0 && (

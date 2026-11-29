@@ -6,8 +6,28 @@ import { Progress } from '../../components/Progress';
 import { relativeTime } from '../../lib/format';
 import { CategoryChip } from '../categories/CategoryChip';
 
+/** NOTE-9 / NOTE-4: a list note's first items, one per line, multiline items on several lines. */
+function CardChecklist({ items, total }: { items: NonNullable<NoteSummary['checklist']>; total: number }) {
+  const more = total - items.length;
+  return (
+    <ul className="card-checklist">
+      {items.map((item, i) => (
+        <li key={i} className={item.checked ? 'is-done' : ''}>
+          <span className="card-check" aria-label={item.checked ? 'Checked' : 'Not checked'}>
+            {item.checked && <Icon name="check" size={10} />}
+          </span>
+          <span className="card-check-text">{item.text || '…'}</span>
+        </li>
+      ))}
+      {more > 0 && <li className="card-checklist-more">+{more} more</li>}
+    </ul>
+  );
+}
+
 export function NoteCard({ note, showOwner }: { note: NoteSummary; showOwner: boolean }) {
   const accent = note.categories[0]?.color;
+  // Older servers send no checklist: their cards keep the one-line preview.
+  const checklist = !note.locked && note.checklist?.length ? note.checklist : null;
 
   return (
     <Link
@@ -33,6 +53,8 @@ export function NoteCard({ note, showOwner }: { note: NoteSummary; showOwner: bo
           <Icon name="lock" size={14} />
           Locked with a password
         </p>
+      ) : checklist ? (
+        <CardChecklist items={checklist} total={note.items?.total ?? checklist.length} />
       ) : note.preview ? (
         <p className="note-card-preview">{note.preview}</p>
       ) : (

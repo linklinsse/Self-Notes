@@ -102,23 +102,37 @@ test('NOTE-10: search ignores case and accents', async ({ page }) => {
   await expect(card(page, 'Hiver')).toHaveCount(0);
 });
 
-test('NOTE-21: notes per row are chosen in the sort menu and kept on this device', async ({ page }) => {
+test('NOTE-21: notes per row are chosen in the toolbar and kept on this device', async ({ page }) => {
   for (const title of ['A', 'B', 'C', 'D', 'E']) await createNote(user, { title, content: 'x' });
   await page.reload();
   const perRow = async () => {
     const tops = await page.locator('.note-card').evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().top)));
-    return tops.filter((top) => top === tops[0]).length;
+    // A few pixels of slack: a hovered card is lifted by 1 px.
+    return tops.filter((top) => Math.abs(top - tops[0]!) < 4).length;
   };
   await expect(page.locator('.note-card')).toHaveCount(5);
 
-  await page.getByRole('button', { name: /^Sort:/ }).click();
+  await page.getByRole('button', { name: /^Notes per row:/ }).click();
   await page.getByRole('button', { name: '2 per row' }).click();
   await expect.poll(perRow).toBe(2);
   await page.reload();
   await expect(page.locator('.note-card')).toHaveCount(5);
   await expect.poll(perRow).toBe(2);
 
-  await page.getByRole('button', { name: /^Sort:/ }).click();
+  await expect(page.getByRole('button', { name: 'Notes per row: 2' })).toBeVisible();
+  await page.getByRole('button', { name: /^Notes per row:/ }).click();
   await page.getByRole('button', { name: 'Automatic' }).click();
   await expect.poll(perRow).toBe(5);
+});
+
+test('NOTE-9 NOTE-4: a list card shows its first items, one per line, multiline items on several lines', async ({ page }) => {
+  const items = ['- [ ] **Lait**', '  demi-écrémé', '- [x] Pain', ...Array.from({ length: 6 }, (_, i) => `- [ ] Item ${i + 1}`)];
+  await createNote(user, { title: 'Courses', type: 'list', content: items.join('\n') });
+  await page.reload();
+  const lines = card(page, 'Courses').locator('.card-checklist li');
+  await expect(lines).toHaveCount(7); // 6 items, then "+2 more"
+  expect(await lines.first().locator('.card-check-text').innerText()).toBe('Lait\ndemi-écrémé');
+  await expect(lines.nth(1)).toHaveClass(/is-done/);
+  await expect(lines.last()).toHaveText('+2 more');
+  await expect(card(page, 'Courses')).toContainText('1/8');
 });

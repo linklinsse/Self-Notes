@@ -485,6 +485,11 @@ export interface paths {
                                     checked: number;
                                     total: number;
                                 } | null;
+                                /** @description The first 6 items of a list note, in order, as plain text; a multiline item keeps its next lines, joined by a line break. Null for text notes and locked notes. */
+                                checklist: {
+                                    text: string;
+                                    checked: boolean;
+                                }[] | null;
                             }[];
                             nextCursor: string | null;
                         };

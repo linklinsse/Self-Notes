@@ -518,6 +518,12 @@ textarea:focus-visible {
   margin-bottom: 14px;
 }
 
+/* Sort and notes per row, side by side. */
+.toolbar-end {
+  display: flex;
+  gap: 8px;
+}
+
 .sort-btn {
   display: inline-flex;
   align-items: center;
@@ -768,6 +774,64 @@ textarea:focus-visible {
     width: 13px;
     height: 13px;
   }
+}
+
+/* NOTE-9: list cards show their first items, as a compact checklist. Line breaks of multiline
+   items are kept (pre-line); each item is cut after 3 lines. */
+.card-checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--sn-fs-xs);
+  line-height: 1.35;
+  color: var(--sn-text-1);
+}
+
+.card-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.card-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  border: 1.5px solid var(--sn-text-3);
+  border-radius: 3px;
+}
+
+.card-checklist li.is-done .card-check {
+  border-color: var(--sn-checkbox);
+  background: var(--sn-checkbox);
+  color: var(--sn-on-accent-fill);
+}
+
+.card-check-text {
+  min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-checklist li.is-done .card-check-text {
+  color: var(--sn-text-2);
+  text-decoration: line-through;
+}
+
+.card-checklist-more {
+  color: var(--sn-text-2);
+  padding-left: 18px;
 }
 
 .note-card-preview.is-empty {

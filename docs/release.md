@@ -36,7 +36,8 @@ The workflow can also be started by hand (**Actions → Release APK → Run work
 
 | File | Trigger | Does |
 |------|---------|------|
-| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | PRs, pushes to `main`, manual | Validates `VERSION` and `docker-compose.yml`. Lint, typecheck, test and build for the backend (against a SQLite file) and the frontend. Runs the native unit tests and builds a debug APK (artifact kept 7 days). Builds the Docker images, starts the stack and runs the end-to-end tests (Playwright). Each module's job is skipped until that module exists. |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | PRs, pushes to `main`, manual | Validates `VERSION` and `docker-compose.yml`. Lint, typecheck, test and build for the backend (against a SQLite file) and the frontend. Runs the app's native unit tests (`:app`, not Capacitor's own) and builds a debug APK (artifact kept 7 days). Builds the Docker images, starts the stack and runs the end-to-end tests (Playwright). Each module's job is skipped until that module exists. |
+| [`.github/scripts/gradle-retry.sh`](../.github/scripts/gradle-retry.sh) | used by both workflows | Runs Gradle again (3 runs at most, 90 s then 180 s apart) when a dependency could not be downloaded: Maven Central rate-limits GitHub's shared runners (`429 Too Many Requests`). Other failures, such as a failing test, are not retried. |
 | [`.github/workflows/release-apk.yml`](../.github/workflows/release-apk.yml) | Push to `main` that changes `VERSION`, manual | Builds, signs and publishes the release APK (above). Skipped while `frontend/android` does not exist. |
 
 ## Android project requirements

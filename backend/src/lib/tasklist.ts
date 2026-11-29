@@ -93,6 +93,48 @@ function truncate(text: string, max: number): string {
   return `${text.slice(0, max - 1).trimEnd()}…`;
 }
 
+/** Width of the leading whitespace, a tab counting as two spaces. */
+const indentWidth = (line: string) => (/^\s*/.exec(line)?.[0] ?? '').replace(/\t/g, '  ').length;
+
+export interface ChecklistLine {
+  /** Plain text (no Markdown). The next lines of a multiline item follow, joined by "\n". */
+  text: string;
+  checked: boolean;
+}
+
+/**
+ * NOTE-9: the first items of a list note, for its card. A multiline item (NOTE-4) keeps its next
+ * lines: the non-blank lines written under it with at least two more spaces of indent. Same rule as
+ * the app's checklist editor (frontend/src/markdown/listModel.ts).
+ */
+export function checklistPreview(content: string, maxItems = 6, maxChars = 120): ChecklistLine[] {
+  const out: { lines: string[]; checked: boolean; indent: number }[] = [];
+  let open: (typeof out)[number] | null = null;
+  let inFence = false;
+  for (const raw of splitLines(content)) {
+    const line = raw.replace(/\r$/, '');
+    if (/^\s*(```|~~~)/.test(line)) {
+      inFence = !inFence;
+      open = null;
+      continue;
+    }
+    const match = inFence ? null : TASK_RE.exec(line);
+    if (match) {
+      if (out.length === maxItems) break;
+      open = { lines: [(match[4] ?? '').trim()], checked: match[3] !== ' ', indent: indentWidth(match[1] ?? '') };
+      out.push(open);
+    } else if (open && line.trim() !== '' && indentWidth(line) >= open.indent + 2) {
+      open.lines.push(line.trim());
+    } else {
+      open = null;
+    }
+  }
+  return out.map(({ lines, checked }) => ({
+    text: truncate(lines.map(stripInline).filter(Boolean).join('\n'), maxChars),
+    checked,
+  }));
+}
+
 /** Plain-text preview (no Markdown), at most `max` characters. */
 export function plainPreview(content: string, type: 'text' | 'list', max = 200): string {
   if (type === 'list') {

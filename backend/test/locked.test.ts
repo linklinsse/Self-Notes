@@ -40,7 +40,7 @@ describe('NOTE-17: notes locked with a password', () => {
     expect(note).toMatchObject({ title: 'Codes', locked: true, content: envelope() });
 
     const list = await app.inject({ method: 'GET', url: '/api/v1/notes', headers: owner.auth });
-    expect(list.json().items[0]).toMatchObject({ title: 'Codes', locked: true, preview: '', items: null });
+    expect(list.json().items[0]).toMatchObject({ title: 'Codes', locked: true, preview: '', items: null, checklist: null });
     const search = (q: string) => app.inject({ method: 'GET', url: `/api/v1/notes?q=${q}`, headers: owner.auth });
     expect((await search('PBKDF2')).json().items).toHaveLength(0);
     expect((await search('codes')).json().items).toHaveLength(1);

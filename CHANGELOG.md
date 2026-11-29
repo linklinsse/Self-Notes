@@ -6,6 +6,17 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-29
+
+### Added
+- List cards in the notes grid show their first 6 items as a small checklist, with checked items struck through and multiline items on several lines, then "+N more" (NOTE-9, NOTE-4). Until now they showed one line, `Milk · Bread · …`, without the next lines of multiline items. API: `checklist` on note summaries.
+
+### Changed
+- Notes per row has its own button in the toolbar, next to the sort menu, showing the current choice (NOTE-21). It was hidden at the bottom of the sort menu.
+
+### Fixed
+- CI and the APK release no longer fail on the first refused download from Maven Central (`429 Too Many Requests`): Gradle runs again, up to 3 times. CI runs only the app's native unit tests, not Capacitor's own.
+
 ## [0.4.0] - 2026-11-27
 
 ### Added

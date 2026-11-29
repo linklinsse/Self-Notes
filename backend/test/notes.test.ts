@@ -61,7 +61,15 @@ describe('notes', () => {
     expect(items.map((n: { title: string }) => n.title)).toEqual(['C', 'A', 'B']);
     expect(items[1]).not.toHaveProperty('content');
     expect(items[1]).toMatchObject({ preview: 'First note edited', items: null });
-    expect(items[2]).toMatchObject({ preview: 'Milk · Bread', items: { checked: 1, total: 2 } });
+    expect(items[2]).toMatchObject({
+      preview: 'Milk · Bread',
+      items: { checked: 1, total: 2 },
+      checklist: [
+        { text: 'Milk', checked: true },
+        { text: 'Bread', checked: false },
+      ],
+    });
+    expect(items[1].checklist).toBeNull(); // text note
     expect(c.pinned).toBe(true);
     expect(b.version).toBe(1);
   });
