@@ -7,9 +7,7 @@ The whole server side runs from [`docker-compose.yml`](../docker-compose.yml):
 | `backend` | built from `backend/Dockerfile` | REST API on `:3000`, with the SQLite database in `/app/db` (the host folder `DB_DIR`, default `./db`). Runs migrations at startup. | `API_PORT` → 3000 (default `127.0.0.1:9191`, host only) |
 | `web` | built from `frontend/Dockerfile` | nginx: serves the front and proxies `/api/*` to `backend` | `APP_PORT` → 80 (default `9292`) |
 
-Startup order is enforced by a healthcheck: `backend` healthy (`/api/health`) → `web`. `web` has its own healthcheck (nginx answers on `/`).
-
-Both services carry the label `autoheal: "true"`: an [autoheal](https://github.com/willfarrell/docker-autoheal) container running on the host restarts the containers Docker reports as unhealthy. Without autoheal, the label does nothing; Docker itself only restarts containers that exit (`restart: unless-stopped`).
+Startup order is enforced by a healthcheck: `backend` healthy (`/api/health`) → `web`.
 
 Compose v2 is required (`docker compose`, from Docker's `docker-compose-plugin` package). The old Python `docker-compose` 1.x cannot read this file.
 

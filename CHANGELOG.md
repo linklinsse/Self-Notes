@@ -6,6 +6,11 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-30
+
+### Removed
+- Docker Compose: the `autoheal` labels, and the `web` healthcheck added for them (0.5.1).
+
 ## [0.5.1] - 2026-11-30
 
 ### Added
