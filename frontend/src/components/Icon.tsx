@@ -34,6 +34,8 @@ const ICONS: Record<string, ReactNode> = {
   link: (
     <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
   ),
+  archive: <path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4" />,
+  restore: <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" />,
   trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
   sliders: (
     <>

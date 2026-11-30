@@ -21,6 +21,11 @@ const noteFields = {
   version: z.number().int(),
   role: RoleSchema.describe("Caller's role on the note"),
   pinned: z.boolean().describe('Pinned by the caller'),
+  archived: z.boolean().describe('NOTE-23: archived by the caller'),
+  trashedAt: z
+    .string()
+    .nullable()
+    .describe('NOTE-22: when the owner moved the note to the trash; null for live notes'),
   categories: z.array(CategoryRefSchema).describe("The caller's own categories on this note"),
   owner: UserRefSchema,
   shared: z.boolean().describe('Has other members or active share links'),
@@ -61,6 +66,12 @@ export const NoteSortSchema = z.enum(['favorites', 'updated', 'title']);
 
 export const ListQuerySchema = z.object({
   scope: z.enum(['mine', 'shared', 'all']).default('mine'),
+  view: z
+    .enum(['notes', 'archive', 'trash'])
+    .default('notes')
+    .describe(
+      'notes: live notes not archived by the caller (default). archive: archived by the caller (NOTE-23). trash: the caller\'s own notes in the trash, most recently deleted first (NOTE-22).',
+    ),
   q: z.string().trim().max(200).optional(),
   category: idList.describe('Category id, repeatable (any of)'),
   type: NoteTypeSchema.optional(),
@@ -105,3 +116,11 @@ export type UpdateNoteInput = z.infer<typeof UpdateNoteSchema>;
 export type ToggleItemInput = z.infer<typeof ToggleItemSchema>;
 export type NoteDto = z.infer<typeof NoteSchema>;
 export type NoteSummaryDto = z.infer<typeof NoteSummarySchema>;
+
+export const DeleteQuerySchema = z.object({
+  permanent: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true')
+    .describe('NOTE-22: true deletes for good at once instead of moving to the trash'),
+});

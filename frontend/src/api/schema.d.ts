@@ -34,6 +34,8 @@ export interface paths {
                             version: string;
                             /** @description AUTH-1: false when sign-up is closed (ALLOW_REGISTRATION=false) */
                             registration: boolean;
+                            /** @description NOTE-22: days a note stays in the trash (TRASH_RETENTION_DAYS) */
+                            trashRetentionDays: number;
                         };
                     };
                 };
@@ -50,6 +52,8 @@ export interface paths {
                             version: string;
                             /** @description AUTH-1: false when sign-up is closed (ALLOW_REGISTRATION=false) */
                             registration: boolean;
+                            /** @description NOTE-22: days a note stays in the trash (TRASH_RETENTION_DAYS) */
+                            trashRetentionDays: number;
                         };
                     };
                 };
@@ -422,6 +426,8 @@ export interface paths {
             parameters: {
                 query?: {
                     scope?: "mine" | "shared" | "all";
+                    /** @description notes: live notes not archived by the caller (default). archive: archived by the caller (NOTE-23). trash: the caller's own notes in the trash, most recently deleted first (NOTE-22). */
+                    view?: "notes" | "archive" | "trash";
                     q?: string;
                     /** @description Category id, repeatable (any of) */
                     category?: string | string[];
@@ -459,6 +465,10 @@ export interface paths {
                                 role: "owner" | "editor" | "viewer";
                                 /** @description Pinned by the caller */
                                 pinned: boolean;
+                                /** @description NOTE-23: archived by the caller */
+                                archived: boolean;
+                                /** @description NOTE-22: when the owner moved the note to the trash; null for live notes */
+                                trashedAt: string | null;
                                 /** @description The caller's own categories on this note */
                                 categories: {
                                     id: string;
@@ -549,6 +559,10 @@ export interface paths {
                             role: "owner" | "editor" | "viewer";
                             /** @description Pinned by the caller */
                             pinned: boolean;
+                            /** @description NOTE-23: archived by the caller */
+                            archived: boolean;
+                            /** @description NOTE-22: when the owner moved the note to the trash; null for live notes */
+                            trashedAt: string | null;
                             /** @description The caller's own categories on this note */
                             categories: {
                                 id: string;
@@ -587,10 +601,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a note */
+        /** Get a note. With trashed=true, a note of the caller's trash (NOTE-22). */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    trashed?: "true" | "false";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -620,6 +636,10 @@ export interface paths {
                             role: "owner" | "editor" | "viewer";
                             /** @description Pinned by the caller */
                             pinned: boolean;
+                            /** @description NOTE-23: archived by the caller */
+                            archived: boolean;
+                            /** @description NOTE-22: when the owner moved the note to the trash; null for live notes */
+                            trashedAt: string | null;
                             /** @description The caller's own categories on this note */
                             categories: {
                                 id: string;
@@ -647,10 +667,13 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        /** Delete a note for everyone (owner) */
+        /** Move a note to the trash, for everyone (owner, NOTE-22). With permanent=true, delete it for good at once, from the trash or not. */
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description NOTE-22: true deletes for good at once instead of moving to the trash */
+                    permanent?: "true" | "false";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -717,6 +740,10 @@ export interface paths {
                             role: "owner" | "editor" | "viewer";
                             /** @description Pinned by the caller */
                             pinned: boolean;
+                            /** @description NOTE-23: archived by the caller */
+                            archived: boolean;
+                            /** @description NOTE-22: when the owner moved the note to the trash; null for live notes */
+                            trashedAt: string | null;
                             /** @description The caller's own categories on this note */
                             categories: {
                                 id: string;
@@ -796,6 +823,10 @@ export interface paths {
                             role: "owner" | "editor" | "viewer";
                             /** @description Pinned by the caller */
                             pinned: boolean;
+                            /** @description NOTE-23: archived by the caller */
+                            archived: boolean;
+                            /** @description NOTE-22: when the owner moved the note to the trash; null for live notes */
+                            trashedAt: string | null;
                             /** @description The caller's own categories on this note */
                             categories: {
                                 id: string;
@@ -821,6 +852,163 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Empty the caller's trash: its notes are deleted for good (NOTE-22) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            deleted: number;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a note out of the trash (owner, NOTE-22) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            type: "text" | "list";
+                            /** @description NOTE-17: the content is encrypted with a password (title stays readable) */
+                            locked: boolean;
+                            version: number;
+                            /**
+                             * @description Caller's role on the note
+                             * @enum {string}
+                             */
+                            role: "owner" | "editor" | "viewer";
+                            /** @description Pinned by the caller */
+                            pinned: boolean;
+                            /** @description NOTE-23: archived by the caller */
+                            archived: boolean;
+                            /** @description NOTE-22: when the owner moved the note to the trash; null for live notes */
+                            trashedAt: string | null;
+                            /** @description The caller's own categories on this note */
+                            categories: {
+                                id: string;
+                                name: string;
+                                color: string;
+                            }[];
+                            owner: {
+                                id: string;
+                                username: string;
+                            };
+                            /** @description Has other members or active share links */
+                            shared: boolean;
+                            createdAt: string;
+                            updatedAt: string;
+                            /** @description null when the last edit came through a share link */
+                            updatedBy: {
+                                id: string;
+                                username: string;
+                            } | null;
+                            content: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{id}/archived": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Archive or unarchive, for the caller only (NOTE-23) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        archived: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;

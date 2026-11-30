@@ -17,8 +17,12 @@ import { GRID_COLUMNS, useGridColumns } from './gridColumns';
 
 type Scope = 'mine' | 'shared';
 
-/** NOTE-9 / NOTE-10: My notes and Shared with me, with search and filters kept in the URL. */
-export function NotesPage() {
+/**
+ * NOTE-9 / NOTE-10: My notes and Shared with me, with search and filters kept in the URL.
+ * NOTE-23: with `view="archive"`, the notes the user archived, theirs and shared ones together.
+ */
+export function NotesPage({ view = 'notes' }: { view?: 'notes' | 'archive' }) {
+  const archive = view === 'archive';
   const [params, setParams] = useSearchParams();
   const scope: Scope = params.get('scope') === 'shared' ? 'shared' : 'mine';
   const q = params.get('q') ?? '';
@@ -48,7 +52,8 @@ export function NotesPage() {
   const sort = noteSortOf(user.preferences.noteSort);
 
   const list = useNoteList({
-    scope,
+    scope: archive ? 'all' : scope,
+    view,
     limit: 50,
     sort: apiSort(sort),
     ...(q ? { q } : {}),
@@ -89,7 +94,16 @@ export function NotesPage() {
     <AppShell
       bar={
         <>
-          <Brand />
+          {archive ? (
+            <>
+              <Link to="/" className="icon-btn" aria-label="Back to notes" title="Back to notes">
+                <Icon name="back" />
+              </Link>
+              <h1 className="topbar-title">Archive</h1>
+            </>
+          ) : (
+            <Brand />
+          )}
           <label className="search">
             <Icon name="search" size={18} />
             <input
@@ -100,6 +114,35 @@ export function NotesPage() {
               aria-label="Search notes"
             />
           </label>
+          {!archive && (
+            <Popover
+              align="end"
+              trigger={({ toggle, open }) => <IconButton icon="more" label="More" onClick={toggle} active={open} />}
+            >
+              {(close) => (
+                <div className="menu" role="menu">
+                  <MenuItem
+                    icon={<Icon name="archive" />}
+                    onClick={() => {
+                      close();
+                      navigate('/archive');
+                    }}
+                  >
+                    Archive
+                  </MenuItem>
+                  <MenuItem
+                    icon={<Icon name="trash" />}
+                    onClick={() => {
+                      close();
+                      navigate('/trash');
+                    }}
+                  >
+                    Trash
+                  </MenuItem>
+                </div>
+              )}
+            </Popover>
+          )}
           <Link to="/settings" className="icon-btn" aria-label="Settings" title="Settings">
             <Icon name="sliders" />
           </Link>
@@ -107,20 +150,22 @@ export function NotesPage() {
       }
     >
       <div className="toolbar">
-        <div className="tabs" role="tablist">
-          {(['mine', 'shared'] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="tab"
-              aria-selected={scope === s}
-              className={`tab ${scope === s ? 'is-active' : ''}`}
-              onClick={() => update((p) => (s === 'mine' ? p.delete('scope') : p.set('scope', s)))}
-            >
-              {s === 'mine' ? 'My notes' : 'Shared with me'}
-            </button>
-          ))}
-        </div>
+        {!archive && (
+          <div className="tabs" role="tablist">
+            {(['mine', 'shared'] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                role="tab"
+                aria-selected={scope === s}
+                className={`tab ${scope === s ? 'is-active' : ''}`}
+                onClick={() => update((p) => (s === 'mine' ? p.delete('scope') : p.set('scope', s)))}
+              >
+                {s === 'mine' ? 'My notes' : 'Shared with me'}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="segmented" aria-label="Note type">
           {([undefined, 'text', 'list'] as const).map((t) => (
             <button
@@ -245,6 +290,10 @@ export function NotesPage() {
           <EmptyState icon="search" title="No matching notes">
             <p>Try another search or remove a filter.</p>
           </EmptyState>
+        ) : archive ? (
+          <EmptyState icon="archive" title="Nothing archived">
+            <p>Notes you archive leave your grid and your widgets, and wait here. Archiving only hides a note for you.</p>
+          </EmptyState>
         ) : scope === 'shared' ? (
           <EmptyState icon="users" title="Nothing shared with you yet">
             <p>Notes other people share with you will appear here.</p>
@@ -257,7 +306,7 @@ export function NotesPage() {
       ) : (
         <>
           {groups.map((group) => (
-            <NoteSection key={group.key} group={group} showOwner={scope === 'shared'} columns={columns} />
+            <NoteSection key={group.key} group={group} showOwner={archive || scope === 'shared'} columns={columns} />
           ))}
           {list.hasNextPage && (
             <div className="centered">
@@ -269,37 +318,39 @@ export function NotesPage() {
         </>
       )}
 
-      <div className="fab-anchor">
-        <Popover
-          align="end"
-          trigger={({ toggle, open }) => (
-            <IconButton icon="plus" label="New note" className="fab" onClick={toggle} active={open} />
-          )}
-        >
-          {(close) => (
-            <div className="menu menu-up">
-              <MenuItem
-                icon={<Icon name="text" />}
-                onClick={() => {
-                  close();
-                  void newNote('text');
-                }}
-              >
-                Text note
-              </MenuItem>
-              <MenuItem
-                icon={<Icon name="checklist" />}
-                onClick={() => {
-                  close();
-                  void newNote('list');
-                }}
-              >
-                Checklist
-              </MenuItem>
-            </div>
-          )}
-        </Popover>
-      </div>
+      {!archive && (
+        <div className="fab-anchor">
+          <Popover
+            align="end"
+            trigger={({ toggle, open }) => (
+              <IconButton icon="plus" label="New note" className="fab" onClick={toggle} active={open} />
+            )}
+          >
+            {(close) => (
+              <div className="menu menu-up">
+                <MenuItem
+                  icon={<Icon name="text" />}
+                  onClick={() => {
+                    close();
+                    void newNote('text');
+                  }}
+                >
+                  Text note
+                </MenuItem>
+                <MenuItem
+                  icon={<Icon name="checklist" />}
+                  onClick={() => {
+                    close();
+                    void newNote('list');
+                  }}
+                >
+                  Checklist
+                </MenuItem>
+              </div>
+            )}
+          </Popover>
+        </div>
+      )}
     </AppShell>
   );
 }
@@ -322,7 +373,7 @@ function NoteSection({
         style={columns ? ({ '--grid-columns': columns } as CSSProperties) : undefined}
       >
         {notes.map((n) => (
-          <NoteCard key={n.id} note={n} showOwner={showOwner} />
+          <NoteCard key={n.id} note={n} showOwner={showOwner && n.role !== 'owner'} />
         ))}
       </div>
     </section>

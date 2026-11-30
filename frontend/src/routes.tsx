@@ -7,6 +7,7 @@ import { displayHost } from './features/auth/server';
 import { NewNotePage } from './features/notes/NewNotePage';
 import { NoteEditorPage } from './features/notes/NoteEditorPage';
 import { NotesPage } from './features/notes/NotesPage';
+import { TrashPage } from './features/notes/TrashPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { SharedNotePage } from './features/sharing/SharedNotePage';
 import { platform } from './platform';
@@ -77,6 +78,8 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       { path: '/', element: <NotesPage /> },
+      { path: '/archive', element: <NotesPage view="archive" /> },
+      { path: '/trash', element: <TrashPage /> },
       { path: '/notes/new', element: <NewNotePage /> },
       { path: '/notes/:id', element: <NoteEditorPage /> },
       { path: '/settings', element: <SettingsPage /> },

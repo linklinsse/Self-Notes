@@ -18,6 +18,7 @@ import { authRoutes } from './modules/auth/routes.js';
 import { categoryRoutes } from './modules/categories/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
 import { noteRoutes } from './modules/notes/routes.js';
+import { purgeTrash } from './modules/notes/service.js';
 import { publicShareRoutes } from './modules/sharing/public-routes.js';
 import { sharingRoutes } from './modules/sharing/routes.js';
 import { userRoutes } from './modules/users/routes.js';
@@ -79,6 +80,24 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
   app.addHook('onClose', async () => {
     if (!options.prisma) await prisma.$disconnect();
   });
+
+  // NOTE-22: notes in the trash for TRASH_RETENTION_DAYS are deleted for good, at startup and
+  // then every hour.
+  let purgeTimer: NodeJS.Timeout | undefined;
+  const purge = async () => {
+    try {
+      const deleted = await purgeTrash(prisma, config.trashRetentionDays);
+      if (deleted > 0) app.log.info({ deleted }, 'trash purged');
+    } catch (err) {
+      app.log.error({ err }, 'trash purge failed');
+    }
+  };
+  app.addHook('onReady', async () => {
+    await purge();
+    purgeTimer = setInterval(() => void purge(), 60 * 60 * 1000);
+    purgeTimer.unref();
+  });
+  app.addHook('onClose', async () => clearInterval(purgeTimer));
 
   registerErrorHandler(app);
   registerAuth(app);

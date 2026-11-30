@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { notesApi } from '../../api/endpoints';
 import { errorMessage, isApiError } from '../../api/errors';
-import { useDeleteNote, useLeaveNote, useNote, useNoteState, useStoreNote } from '../../api/queries';
+import { useDeleteNote, useLeaveNote, useNote, useNoteState, useRestoreNote, useStoreNote } from '../../api/queries';
 import type { Note } from '../../api/types';
 import { useUser } from '../../auth/AuthProvider';
 import { AppShell } from '../../components/AppShell';
@@ -84,6 +84,7 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
   const toast = useToast();
   const noteState = useNoteState(note.id);
   const remove = useDeleteNote();
+  const restore = useRestoreNote();
   const leave = useLeaveNote();
   const [shareOpen, setShareOpen] = useState(false);
   const [confirm, setConfirm] = useState<'delete' | 'leave' | 'cancel' | 'unlock' | null>(null);
@@ -165,7 +166,8 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
     try {
       if (deleteOnCancel) {
         ctrl.discard();
-        await remove.mutateAsync(note.id);
+        // Nothing to keep: a cancelled new note skips the trash.
+        await remove.mutateAsync({ noteId: note.id, permanent: true });
       } else if (!(await ctrl.revert())) {
         toast('Could not cancel the changes. Try again when the server is reachable.', 'error');
         return;
@@ -182,12 +184,44 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
 
   async function confirmAction() {
     try {
-      if (confirm === 'delete') await remove.mutateAsync(note.id);
-      else if (confirm === 'leave') await leave.mutateAsync(note.id);
+      if (confirm === 'delete') return await moveToTrash();
+      if (confirm === 'leave') await leave.mutateAsync(note.id);
       navigate('/', { replace: true });
     } catch (err) {
       toast(errorMessage(err), 'error');
       setConfirm(null);
+    }
+  }
+
+  /** NOTE-22: to the trash, with a way back. */
+  async function moveToTrash() {
+    try {
+      await ctrl.save();
+      await remove.mutateAsync({ noteId: note.id });
+      navigate('/', { replace: true });
+      toast('Moved to the trash', 'info', {
+        label: 'Undo',
+        onClick: () => void restore.mutateAsync(note.id).catch((err) => toast(errorMessage(err), 'error')),
+      });
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+      setConfirm(null);
+    }
+  }
+
+  /** NOTE-23: archived for this user only. Archiving goes back to the grid, where the note is gone. */
+  async function toggleArchived() {
+    const archived = !note.archived;
+    try {
+      await noteState.setArchived(archived);
+      if (!archived) return toast('Back in your notes');
+      navigate('/', { replace: true });
+      toast('Archived', 'info', {
+        label: 'Undo',
+        onClick: () => void noteState.setArchived(false).catch((err) => toast(errorMessage(err), 'error')),
+      });
+    } catch (err) {
+      toast(errorMessage(err), 'error');
     }
   }
 
@@ -198,6 +232,7 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
           <BackLink />
           {!readOnly && <SaveStatusBadge status={state.status} />}
           {readOnly && <span className="badge">Read-only</span>}
+          {note.archived && <span className="badge">Archived</span>}
           <span className="spacer" />
           {canCancel && (
             <Button
@@ -269,16 +304,27 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
                     </MenuItem>
                   </>
                 )}
+                <MenuItem
+                  icon={<Icon name="archive" />}
+                  onClick={() => {
+                    close();
+                    void toggleArchived();
+                  }}
+                >
+                  {note.archived ? 'Unarchive' : 'Archive'}
+                </MenuItem>
                 {isOwner ? (
                   <MenuItem
                     icon={<Icon name="trash" />}
                     danger
                     onClick={() => {
                       close();
-                      setConfirm('delete');
+                      // Shared: the others lose it too, so ask first.
+                      if (note.shared) setConfirm('delete');
+                      else void moveToTrash();
                     }}
                   >
-                    Delete note
+                    Move to trash
                   </MenuItem>
                 ) : (
                   <MenuItem
@@ -325,9 +371,9 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
       <ShareDialog open={shareOpen} onClose={() => setShareOpen(false)} note={note} />
       <ConfirmDialog
         open={confirm === 'delete'}
-        title="Delete this note?"
-        message="It will be deleted for everyone it is shared with, and its share links will stop working."
-        confirmLabel="Delete"
+        title="Move this note to the trash?"
+        message="The people it is shared with lose it too, and its share links stop working, until you restore it from the trash."
+        confirmLabel="Move to trash"
         danger
         busy={remove.isPending}
         onConfirm={() => void confirmAction()}

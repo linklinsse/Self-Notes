@@ -720,6 +720,36 @@ textarea:focus-visible {
   border-color: var(--card-accent);
 }
 
+/* NOTE-22: trash cards open nothing; their buttons restore or delete. */
+.note-card.is-static:hover {
+  transform: none;
+}
+
+.note-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.note-card-actions .btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 8px;
+  font-size: var(--sn-fs-xs);
+}
+
+.note-card-actions .btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.trash-notice {
+  margin: 0 0 14px;
+}
+
 .note-card:hover {
   border-color: var(--sn-border);
   transform: translateY(-1px);
@@ -1237,6 +1267,24 @@ textarea:focus-visible {
   color: var(--sn-bg);
   box-shadow: var(--sn-shadow-card);
   font-size: var(--sn-fs-sm);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* NOTE-22 / NOTE-23: "Undo" after moving to the trash or archiving. */
+.toast-action {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .toast-error {

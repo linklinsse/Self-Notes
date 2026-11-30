@@ -76,15 +76,39 @@ function dropFromLists(client: QueryClient, noteId: string): void {
   );
 }
 
+/** NOTE-22: to the trash, or deleted for good with `permanent`. */
 export function useDeleteNote() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: notesApi.remove,
-    onSuccess: (_data, noteId) => {
+    mutationFn: ({ noteId, permanent = false }: { noteId: string; permanent?: boolean }) =>
+      notesApi.remove(noteId, permanent),
+    onSuccess: (_data, { noteId }) => {
       client.removeQueries({ queryKey: keys.note(noteId) });
       dropFromLists(client, noteId);
       void client.invalidateQueries({ queryKey: keys.notes });
     },
+  });
+}
+
+/** NOTE-22: take a note out of the trash. */
+export function useRestoreNote() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: notesApi.restore,
+    onSuccess: (note) => {
+      client.setQueryData(keys.note(note.id), note);
+      dropFromLists(client, note.id);
+      void client.invalidateQueries({ queryKey: keys.notes });
+    },
+  });
+}
+
+/** NOTE-22: delete for good every note of the trash. */
+export function useEmptyTrash() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: notesApi.emptyTrash,
+    onSuccess: () => void client.invalidateQueries({ queryKey: keys.notes }),
   });
 }
 
@@ -114,6 +138,15 @@ export function useNoteState(noteId: string) {
       patch((n) => ({ ...n, pinned }));
       try {
         await notesApi.setPinned(noteId, pinned);
+      } finally {
+        refresh();
+      }
+    },
+    /** NOTE-23: archived for the caller only. */
+    setArchived: async (archived: boolean) => {
+      patch((n) => ({ ...n, archived }));
+      try {
+        await notesApi.setArchived(noteId, archived);
       } finally {
         refresh();
       }

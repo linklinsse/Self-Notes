@@ -27,6 +27,8 @@ const EnvSchema = z.object({
   // RATE_LIMIT is false.
   SHARE_LINK_MAX_FAILURES: z.coerce.number().int().min(0).default(10),
   SHARE_LINK_BLOCK: duration.default('15m'),
+  // NOTE-22: notes stay this many days in the trash, then are deleted for good.
+  TRASH_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(7),
 });
 
 export interface Config {
@@ -49,6 +51,8 @@ export interface Config {
   /** Refresh cookie gets the Secure flag when the app is served over HTTPS. */
   cookieSecure: boolean;
   trustProxy: number;
+  /** NOTE-22: days a note stays in the trash before it is deleted for good. */
+  trashRetentionDays: number;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -81,5 +85,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     apiDocs: e.API_DOCS ?? e.NODE_ENV === 'development',
     cookieSecure: publicUrl.startsWith('https://'),
     trustProxy: e.TRUST_PROXY,
+    trashRetentionDays: e.TRASH_RETENTION_DAYS,
   };
 }

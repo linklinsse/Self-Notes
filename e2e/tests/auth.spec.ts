@@ -5,6 +5,8 @@ test('AUTH-1 AUTH-3: sign up with a username, sign out, sign in again', async ({
   const username = uniqueUsername('ada');
   await page.goto('/login');
   await page.getByRole('link', { name: 'Create one' }).click();
+  // The page checks the server first (AUTH-6): fill the form once that check is done, as a person would.
+  await expect(page.getByText(/^Self-Notes \d/)).toBeVisible();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();

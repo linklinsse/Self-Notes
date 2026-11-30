@@ -71,26 +71,30 @@ model Session {
 }
 
 model Note {
-  id          String   @id @default(uuid())
-  title       String   @default("")
+  id          String    @id @default(uuid())
+  title       String    @default("")
   type        NoteType
-  content     String   @default("")
+  content     String    @default("")
   /// fold(title), NULL when the title is blank: search and the A to Z order (untitled notes last).
-  titleKey    String?  @map("title_key")
+  titleKey    String?   @map("title_key")
   /// fold(content), empty when the note is locked: search (NOTE-10).
-  contentKey  String   @default("") @map("content_key")
+  contentKey  String    @default("") @map("content_key")
   /// NOTE-17: content is an encrypted envelope (see lib/encrypted-content.ts); title stays readable.
-  locked      Boolean  @default(false)
-  version     Int      @default(1)
-  updatedById String?  @map("updated_by")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @default(now()) @map("updated_at")
+  locked      Boolean   @default(false)
+  /// NOTE-22: in the owner's trash since then (hidden from members and links); purged after
+  /// TRASH_RETENTION_DAYS. NULL for live notes.
+  trashedAt   DateTime? @map("trashed_at")
+  version     Int       @default(1)
+  updatedById String?   @map("updated_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @map("updated_at")
 
   updatedBy  User?          @relation("NoteUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   members    NoteMember[]
   categories NoteCategory[]
   shareLinks ShareLink[]
 
+  @@index([trashedAt])
   @@map("notes")
 }
 
@@ -99,6 +103,8 @@ model NoteMember {
   userId    String   @map("user_id")
   role      NoteRole
   pinned    Boolean  @default(false)
+  /// NOTE-23: archived by this member only (hidden from their grid and widgets).
+  archived  Boolean  @default(false)
   createdAt DateTime @default(now()) @map("created_at")
 
   note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)

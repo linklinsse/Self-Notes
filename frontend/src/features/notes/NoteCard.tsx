@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { NoteSummary } from '../../api/types';
 import { Icon } from '../../components/Icon';
@@ -31,17 +31,18 @@ function CardChecklist({ items, total }: { items: NonNullable<NoteSummary['check
   );
 }
 
-export function NoteCard({ note, showOwner }: { note: NoteSummary; showOwner: boolean }) {
+/**
+ * A card of the grid. It opens the note; in the trash (NOTE-22) it opens nothing and shows
+ * `actions` (restore, delete for good) instead.
+ */
+export function NoteCard({ note, showOwner, actions }: { note: NoteSummary; showOwner: boolean; actions?: ReactNode }) {
   const accent = note.categories[0]?.color;
   // Older servers send no checklist: their cards keep the one-line preview.
   const checklist = !note.locked && note.checklist?.length ? note.checklist : null;
-
-  return (
-    <Link
-      to={`/notes/${note.id}`}
-      className={`note-card ${accent ? 'has-accent' : ''}`}
-      style={accent ? ({ '--card-accent': accent } as CSSProperties) : undefined}
-    >
+  const className = `note-card ${accent ? 'has-accent' : ''} ${actions ? 'is-static' : ''}`;
+  const style = accent ? ({ '--card-accent': accent } as CSSProperties) : undefined;
+  const body = (
+    <>
       <div className="note-card-head">
         <h3 className={note.title ? '' : 'is-untitled'}>{note.title || 'Untitled'}</h3>
         <span className="note-card-icons">
@@ -80,10 +81,24 @@ export function NoteCard({ note, showOwner }: { note: NoteSummary; showOwner: bo
 
       <div className="note-card-meta">
         <Icon name={note.type === 'list' ? 'checklist' : 'text'} size={14} />
-        <span>{relativeTime(note.updatedAt)}</span>
+        <span>{note.trashedAt ? `Deleted ${relativeTime(note.trashedAt)}` : relativeTime(note.updatedAt)}</span>
         {showOwner && <span>· {note.owner.username}</span>}
         {note.role === 'viewer' && <span className="badge">read-only</span>}
       </div>
+    </>
+  );
+
+  if (actions) {
+    return (
+      <article className={className} style={style}>
+        {body}
+        <div className="note-card-actions">{actions}</div>
+      </article>
+    );
+  }
+  return (
+    <Link to={`/notes/${note.id}`} className={className} style={style}>
+      {body}
     </Link>
   );
 }

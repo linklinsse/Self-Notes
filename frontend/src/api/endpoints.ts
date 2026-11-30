@@ -38,13 +38,26 @@ export const meApi = {
 export const notesApi = {
   list: (query: NoteListQuery): Promise<NoteList> => unwrap(api.GET('/api/v1/notes', { params: { query } })),
   get: (noteId: string): Promise<Note> => unwrap(api.GET('/api/v1/notes/{id}', id(noteId))),
+  /** NOTE-22: a note of the caller's trash. */
+  getTrashed: (noteId: string): Promise<Note> =>
+    unwrap(api.GET('/api/v1/notes/{id}', { params: { path: { id: noteId }, query: { trashed: 'true' } } })),
   create: (body: Partial<CreateNoteInput> & Pick<CreateNoteInput, 'type'>): Promise<Note> =>
     unwrap(api.POST('/api/v1/notes', { body: body as CreateNoteInput })),
   update: (noteId: string, body: UpdateNoteInput): Promise<Note> =>
     unwrap(api.PATCH('/api/v1/notes/{id}', { ...id(noteId), body })),
   toggleItem: (noteId: string, body: ToggleItemInput): Promise<Note> =>
     unwrap(api.POST('/api/v1/notes/{id}/items/toggle', { ...id(noteId), body })),
-  remove: (noteId: string) => unwrap(api.DELETE('/api/v1/notes/{id}', id(noteId))),
+  /** NOTE-22: to the trash, or deleted for good with `permanent`. */
+  remove: (noteId: string, permanent = false) =>
+    unwrap(
+      api.DELETE('/api/v1/notes/{id}', {
+        params: { path: { id: noteId }, query: { permanent: permanent ? 'true' : 'false' } },
+      }),
+    ),
+  restore: (noteId: string): Promise<Note> => unwrap(api.POST('/api/v1/notes/{id}/restore', id(noteId))),
+  emptyTrash: (): Promise<{ deleted: number }> => unwrap(api.DELETE('/api/v1/notes/trash')),
+  setArchived: (noteId: string, archived: boolean) =>
+    unwrap(api.PUT('/api/v1/notes/{id}/archived', { ...id(noteId), body: { archived } })),
   setPinned: (noteId: string, pinned: boolean) =>
     unwrap(api.PUT('/api/v1/notes/{id}/pinned', { ...id(noteId), body: { pinned } })),
   setCategories: (noteId: string, categoryIds: string[]) =>
