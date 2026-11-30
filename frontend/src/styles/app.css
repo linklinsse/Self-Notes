@@ -1895,6 +1895,76 @@ textarea:focus-visible {
   touch-action: pan-y;
 }
 
+/* NOTE-28: fold and unfold the items under an item. */
+.item-fold,
+.item-fold-space {
+  flex: none;
+  width: 24px;
+  height: 32px;
+}
+
+.item-fold {
+  display: grid;
+  place-items: center;
+  margin-right: -4px;
+  padding: 0;
+  border: none;
+  border-radius: var(--sn-r-sm);
+  background: none;
+  color: var(--sn-text-2);
+  cursor: pointer;
+}
+
+.item-fold svg {
+  transition: transform 0.15s;
+}
+
+.item-fold.is-folded svg {
+  transform: rotate(-90deg);
+}
+
+.item-fold:hover {
+  color: var(--sn-accent);
+}
+
+.item-fold-space {
+  margin-right: -4px;
+}
+
+.item-hidden-count {
+  color: var(--sn-text-2);
+  font-size: var(--sn-fs-xs);
+  font-weight: 600;
+}
+
+/* NOTE-28: level buttons, on the item being typed in (touch screens have no Tab key). */
+.item-shift {
+  display: flex;
+  flex: none;
+}
+
+.item-shift button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--sn-r-sm);
+  background: none;
+  color: var(--sn-text-2);
+  cursor: pointer;
+}
+
+.item-shift button:hover:not(:disabled) {
+  color: var(--sn-accent);
+}
+
+.item-shift button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .check-item.is-dragging {
   background: var(--sn-accent-bg);
   box-shadow: var(--sn-shadow-card);
