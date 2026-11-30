@@ -14,6 +14,7 @@ import { displayHost } from '../auth/server';
 import { USERNAME_HINT, usernameInputProps } from '../auth/username';
 import { CategoryManager } from '../categories/CategoryManager';
 import { ThemePicker } from './ThemePicker';
+import { TransferSection } from './TransferSection';
 import { useUpdatePreferences } from './usePreferences';
 
 function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
@@ -88,6 +89,10 @@ export function SettingsPage() {
         <Section id="categories" title="Categories">
           <p className="muted small">Your categories are personal: people you share notes with do not see them.</p>
           <CategoryManager />
+        </Section>
+
+        <Section id="transfer" title="Export and import">
+          <TransferSection />
         </Section>
 
         <Section title="Password">

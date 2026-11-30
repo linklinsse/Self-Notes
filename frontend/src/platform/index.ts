@@ -66,6 +66,11 @@ export interface Platform {
   setThemeColors(colors: ThemeColors): void;
   /** WIDGET-8: a note changed, so the home-screen widgets refresh soon (Android). */
   refreshWidgets(): void;
+  /**
+   * NOTE-25: hand a file to the user. Web: a download. Android: the share sheet, from which it is
+   * saved (Files, Drive…) or sent; the WebView cannot download a file made in the page.
+   */
+  saveFile(name: string, data: Blob): Promise<void>;
   /** Links that open the app (selfnotes://…, architecture §6.2), as in-app paths. */
   onDeepLink(open: (path: string) => void): void;
 }

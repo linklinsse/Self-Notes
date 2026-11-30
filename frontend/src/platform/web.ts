@@ -83,6 +83,17 @@ export const webPlatform: Platform = {
     // The browser uses <meta name="theme-color">, set by applyTheme().
   },
 
+  async saveFile(name, data) {
+    const url = URL.createObjectURL(data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  },
+
   refreshWidgets() {
     // No home-screen widgets on the web.
   },

@@ -6,6 +6,11 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-02
+
+### Added
+- **Export and import** (NOTE-25), in Settings. Export downloads a `.zip` of your own notes, one Markdown file each with a front matter (title, type, categories, favorite, archived, locked, dates), and the category colors; on Android it goes through the share sheet. Import takes such a zip, or Markdown and text files from other apps: each file becomes a new note, categories are matched by name or created, locked notes stay encrypted, and files that cannot be imported are listed with the reason. API: `GET /export`, `POST /import`. The Android app gains the `@capacitor/filesystem` and `@capacitor/share` plugins.
+
 ## [0.8.0] - 2026-12-02
 
 ### Added

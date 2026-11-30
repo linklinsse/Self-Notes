@@ -159,6 +159,31 @@ These endpoints are rate-limited per IP, and their responses set `Cache-Control:
 
 An unknown, revoked or expired token returns `404 NOT_FOUND`. The response never says which of the three it is.
 
+### Export and import (NOTE-25)
+
+| Method | Path | Body | Response |
+|--------|------|------|----------|
+| GET | `/export` | | `application/zip`, `Content-Disposition: attachment; filename="self-notes-YYYY-MM-DD.zip"`. The caller's own notes (archived included, trash excluded) as `notes/<title>.md` (` (2)`, ` (3)`… for names used twice), and `categories.json` (`[{ name, color }]`). Rate limit: 10 per minute. |
+| POST | `/import` | `{ files: [{ name, content }] (1 to 100), categories?: [{ name, color }] }`, at most 25 MB | `{ created, skipped: [{ name, reason }] }`. Each file becomes a new note owned by the caller. The app unzips on the device and sends batches of at most 50 files and about 4 MB. |
+
+A note file starts with a front matter whose values are JSON (valid YAML too):
+
+```markdown
+---
+title: "Courses"
+type: "list"
+categories: ["Maison"]
+favorite: true
+archived: false
+locked: false
+created: "2026-11-30T10:00:00.000Z"
+updated: "2026-11-30T10:05:00.000Z"
+---
+- [ ] Lait
+```
+
+Import reads missing or plain YAML values too: without `title`, the file name; without `type`, `list` when every non-empty line is a task item (or an indented continuation line), else `text`; without dates, now. A file with `locked: true` must hold an encrypted envelope (NOTE-17). Categories are matched by name, case ignored; a missing one is created with its color from `categories`, else `#90A4AE`.
+
 ### Categories
 
 | Method | Path | Body | Response |

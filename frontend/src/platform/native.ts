@@ -5,6 +5,8 @@
  */
 import { App } from '@capacitor/app';
 import { registerPlugin } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { ApiError, networkError } from '../api/errors';
 import { deepLinkPath } from './deepLinks';
 import type { AccessToken, Platform, ThemeColors } from './index';
@@ -80,6 +82,18 @@ export const nativePlatform: Platform = {
   setThemeColors(colors) {
     SelfNotesNative.setSystemBars({ background: colors.background, dark: colors.dark }).catch(() => {});
     SelfNotesNative.setWidgetTheme(colors).catch(() => {});
+  },
+
+  async saveFile(name, data) {
+    // Written to the app's cache, then offered through the share sheet ("Save to Files", Drive…).
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ''));
+      reader.onerror = () => reject(reader.error ?? new Error('Could not read the file.'));
+      reader.readAsDataURL(data);
+    });
+    const { uri } = await Filesystem.writeFile({ path: name, data: base64, directory: Directory.Cache });
+    await Share.share({ title: name, files: [uri] });
   },
 
   refreshWidgets() {

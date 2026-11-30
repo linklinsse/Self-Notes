@@ -1681,6 +1681,31 @@ textarea:focus-visible {
   font-style: italic;
 }
 
+/* NOTE-25 */
+.transfer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.transfer p {
+  margin: 0;
+}
+
+.transfer-skipped {
+  padding: 10px 12px;
+  border-radius: var(--sn-r-md);
+  border: 1px solid color-mix(in srgb, var(--sn-danger) 50%, transparent);
+  color: var(--sn-text-1);
+}
+
+.transfer-skipped ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--sn-text-2);
+  overflow-wrap: anywhere;
+}
+
 .markdown {
   line-height: 1.7;
   overflow-wrap: anywhere;

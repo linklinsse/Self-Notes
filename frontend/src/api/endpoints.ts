@@ -118,6 +118,16 @@ export const publicApi = {
     unwrap(api.POST('/api/v1/shared/{token}/items/toggle', { ...token(t), body })),
 };
 
+/** NOTE-25 */
+export const transferApi = {
+  exportZip: (): Promise<Blob> => unwrap(api.GET('/api/v1/export', { parseAs: 'blob' })) as Promise<Blob>,
+  importFiles: (body: {
+    files: { name: string; content: string }[];
+    categories: { name: string; color: string }[];
+  }): Promise<{ created: number; skipped: { name: string; reason: string }[] }> =>
+    unwrap(api.POST('/api/v1/import', { body })),
+};
+
 export const healthApi = {
   get: (): Promise<Health> => unwrap(api.GET('/api/health')),
 };
