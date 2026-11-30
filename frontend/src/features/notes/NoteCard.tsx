@@ -5,18 +5,25 @@ import { Icon } from '../../components/Icon';
 import { Progress } from '../../components/Progress';
 import { relativeTime } from '../../lib/format';
 import { CategoryChip } from '../categories/CategoryChip';
+import { fitChecklist } from './cardChecklist';
 
-/** NOTE-9 / NOTE-4: a list note's first items, one per line, multiline items on several lines. */
+/**
+ * NOTE-9 / NOTE-4: a list note's first items, one per line, multiline items on several lines.
+ * The list takes the height of a text card's preview (fitChecklist): items are cut to the lines
+ * they got, and the rest is counted in "+N more".
+ */
 function CardChecklist({ items, total }: { items: NonNullable<NoteSummary['checklist']>; total: number }) {
-  const more = total - items.length;
+  const { shown, more } = fitChecklist(items, total);
   return (
     <ul className="card-checklist">
-      {items.map((item, i) => (
+      {shown.map(({ item, lines }, i) => (
         <li key={i} className={item.checked ? 'is-done' : ''}>
           <span className="card-check" aria-label={item.checked ? 'Checked' : 'Not checked'}>
             {item.checked && <Icon name="check" size={10} />}
           </span>
-          <span className="card-check-text">{item.text || '…'}</span>
+          <span className="card-check-text" style={{ WebkitLineClamp: lines }}>
+            {item.text || '…'}
+          </span>
         </li>
       ))}
       {more > 0 && <li className="card-checklist-more">+{more} more</li>}

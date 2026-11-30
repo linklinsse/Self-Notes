@@ -4,6 +4,7 @@ import Markdown, { type Components, defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { remarkAddresses } from './addresses';
 import { remarkLineBreaks } from './breaks';
+import { escapeBlockStarts } from './inline';
 import { MermaidDiagram } from './Mermaid';
 import { remarkPhones } from './phones';
 import { parseTaskItems } from './tasklist';
@@ -147,7 +148,7 @@ export function InlineMarkdown({ text }: { text: string }) {
       unwrapDisallowed
       urlTransform={urlTransform}
     >
-      {text}
+      {escapeBlockStarts(text)}
     </Markdown>
   );
 }

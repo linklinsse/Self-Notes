@@ -14,11 +14,13 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.LocalGlanceId
+import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.lazy.LazyColumn
@@ -45,6 +47,9 @@ import app.selfnotes.R
 
 /** Note (WIDGET-3): the content of one note, as simplified Markdown (WIDGET-5). */
 class NoteWidget : GlanceAppWidget() {
+    // The exact size: the categories go on the title's line when they fit (WIDGET-5).
+    override val sizeMode: SizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent { NoteContent(currentState()) }
     }
@@ -63,15 +68,21 @@ fun NoteContent(prefs: Preferences) {
     val shown = note.takeIf { status == WidgetStatus.OK }
     val parsed = shown?.takeIf { !it.locked }?.let { WidgetMarkdown.parse(it.content) }
     val hideChecked = config?.hideChecked == true
+    val hasTasks = parsed != null && parsed.blocks.any { it is WidgetBlock.Task }
+    val title = shown?.title?.ifEmpty { context.getString(R.string.widget_untitled) } ?: context.getString(R.string.app_name)
+    // WIDGET-5: the categories after the title when they fit (refresh button, eye button), else under it.
+    val categories = shown?.categories.orEmpty()
+    val chipsInHeader = chipsFitBesideTitle(title, categories, LocalSize.current.width.value, buttons = if (hasTasks) 2 else 1)
     // WIDGET-6: a tap anywhere opens the note; only the buttons and the boxes of the items do more.
     WidgetFrame(colors, accent = shown?.categories?.firstOrNull()?.color, onClick = open) {
         WidgetHeader(
-            title = shown?.title?.ifEmpty { context.getString(R.string.widget_untitled) } ?: context.getString(R.string.app_name),
+            title = title,
             colors = colors,
             onTitle = open,
             newNote = null,
+            afterTitle = if (chipsInHeader) { { CategoryChips(categories, GlanceModifier) } } else null,
             buttons = {
-                if (parsed != null && parsed.blocks.any { it is WidgetBlock.Task }) {
+                if (hasTasks) {
                     IconButton(
                         icon = if (hideChecked) R.drawable.ic_widget_eye else R.drawable.ic_widget_eye_off,
                         description = context.getString(if (hideChecked) R.string.widget_show_checked else R.string.widget_hide_checked),
@@ -89,10 +100,10 @@ fun NoteContent(prefs: Preferences) {
                 shown == null -> WidgetMessage(context.getString(R.string.widget_loading), colors, GlanceModifier.defaultWeight())
                 // NOTE-17: never the content of a locked note, only its title and categories.
                 shown.locked -> {
-                    CategoryChips(shown.categories)
+                    if (!chipsInHeader) CategoryChips(shown.categories)
                     WidgetMessage(context.getString(R.string.widget_locked), colors, GlanceModifier.defaultWeight(), onClick = open)
                 }
-                else -> NoteBlocks(shown, parsed!!, hideChecked, colors, open)
+                else -> NoteBlocks(shown, parsed!!, hideChecked, chipsInHeader, colors, open)
             }
         }
     }
@@ -103,6 +114,7 @@ private fun ColumnScope.NoteBlocks(
     note: NoteView,
     parsed: WidgetMarkdown.Parsed,
     hideChecked: Boolean,
+    chipsInHeader: Boolean,
     colors: WidgetColors,
     open: Action,
 ) {
@@ -110,7 +122,7 @@ private fun ColumnScope.NoteBlocks(
     val blocks = if (hideChecked) parsed.blocks.filterNot { it is WidgetBlock.Task && it.checked } else parsed.blocks
     val hidden = parsed.blocks.size - blocks.size
     if (parsed.blocks.isEmpty()) {
-        CategoryChips(note.categories)
+        if (!chipsInHeader) CategoryChips(note.categories)
         WidgetMessage(context.getString(R.string.widget_empty_note), colors, GlanceModifier.defaultWeight(), onClick = open)
         return
     }
@@ -118,7 +130,7 @@ private fun ColumnScope.NoteBlocks(
     // last line. The space left below opens the note.
     LazyColumn {
         // The chips scroll with the content: on a small widget the height goes to the note.
-        if (note.categories.isNotEmpty()) {
+        if (note.categories.isNotEmpty() && !chipsInHeader) {
             item { Box(modifier = GlanceModifier.fillMaxWidth().clickable(open)) { CategoryChips(note.categories) } }
         }
         items(blocks) { block ->

@@ -109,9 +109,12 @@ private const val CATEGORY_TINT = 0.07
 
 /** A note's categories, as the app's chips: at most 3, then "+2". */
 @Composable
-fun CategoryChips(categories: List<WidgetCategory>) {
+fun CategoryChips(
+    categories: List<WidgetCategory>,
+    modifier: GlanceModifier = GlanceModifier.fillMaxWidth().padding(bottom = 3.dp),
+) {
     if (categories.isEmpty()) return
-    Row(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         categories.take(MAX_CHIPS).forEach { category ->
             Text(
                 text = category.name,
@@ -132,22 +135,52 @@ fun CategoryChips(categories: List<WidgetCategory>) {
 
 private const val MAX_CHIPS = 3
 
-/** One line: title, then [buttons], the + and refresh buttons (WIDGET-7). */
+/*
+ * WIDGET-5: the Note widget puts the categories on the title's line when they fit. Glance cannot
+ * measure text, so the widths are estimated, on the wide side: 13 sp bold for the title, 11 sp
+ * for the chips.
+ */
+private const val HEADER_PADDING_DP = 20.0 // the frame's padding and its category bar
+private const val HEADER_BUTTON_DP = 32.0
+private const val TITLE_CHAR_DP = 8.0
+private const val TITLE_GAP_DP = 6.0
+private const val CHIP_CHAR_DP = 6.6
+private const val CHIP_EXTRA_DP = 18.0 // padding inside the chip, space after it
+private const val CHIPS_MORE_DP = 20.0 // "+2"
+
+/** Whether [categories] fit after [title] on a header line [widthDp] wide that has [buttons] buttons. */
+fun chipsFitBesideTitle(title: String, categories: List<WidgetCategory>, widthDp: Float, buttons: Int): Boolean {
+    if (categories.isEmpty() || widthDp <= 0f) return false
+    val room = widthDp - HEADER_PADDING_DP - buttons * HEADER_BUTTON_DP
+    val chips = categories.take(MAX_CHIPS).sumOf { it.name.length * CHIP_CHAR_DP + CHIP_EXTRA_DP } +
+        (if (categories.size > MAX_CHIPS) CHIPS_MORE_DP else 0.0)
+    return title.length * TITLE_CHAR_DP + TITLE_GAP_DP + chips <= room
+}
+
+/**
+ * One line: title, then [afterTitle] (the Note widget's categories, WIDGET-5), then [buttons],
+ * the + and refresh buttons (WIDGET-7).
+ */
 @Composable
 fun WidgetHeader(
     title: String,
     colors: WidgetColors,
     onTitle: Action,
     newNote: Action?,
+    afterTitle: (@Composable () -> Unit)? = null,
     buttons: @Composable () -> Unit = {},
 ) {
     Row(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = title,
-            maxLines = 1,
-            style = TextStyle(color = colors.accent.provider(), fontSize = 13.sp, fontWeight = FontWeight.Bold),
-            modifier = GlanceModifier.defaultWeight().clickable(onTitle),
-        )
+        val titleStyle = TextStyle(color = colors.accent.provider(), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        if (afterTitle == null) {
+            Text(text = title, maxLines = 1, style = titleStyle, modifier = GlanceModifier.defaultWeight().clickable(onTitle))
+        } else {
+            Row(modifier = GlanceModifier.defaultWeight().clickable(onTitle), verticalAlignment = Alignment.CenterVertically) {
+                Text(text = title, maxLines = 1, style = titleStyle)
+                Spacer(modifier = GlanceModifier.width(TITLE_GAP_DP.toInt().dp))
+                afterTitle()
+            }
+        }
         buttons()
         if (newNote != null) {
             IconButton(R.drawable.ic_widget_add, LocalContext.current.getString(R.string.widget_new_note), colors.accent, newNote)
