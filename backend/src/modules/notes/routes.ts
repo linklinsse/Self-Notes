@@ -1,5 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
+import { AppError, notFound } from '../../errors.js';
 import { authOf } from '../../plugins/auth.js';
 import { mayChangeLock, requireMemberRole } from './access.js';
 import {
@@ -9,6 +10,10 @@ import {
   ListQuerySchema,
   NoteListSchema,
   NoteSchema,
+  RestoreRevisionSchema,
+  RevisionParamsSchema,
+  RevisionSchema,
+  RevisionSummarySchema,
   ToggleItemSchema,
   UpdateNoteSchema,
 } from './schemas.js';
@@ -24,6 +29,7 @@ import {
   trashNote,
   versionConflict,
 } from './service.js';
+import { getRevision, listRevisions } from './revisions.js';
 
 export const noteRoutes: FastifyPluginAsyncZod = async (app) => {
   const { prisma } = app;
@@ -157,6 +163,68 @@ export const noteRoutes: FastifyPluginAsyncZod = async (app) => {
       await requireMemberRole(prisma, request.params.id, userId, 'owner', 'only');
       await restoreNote(prisma, request.params.id);
       return getNote(prisma, request.params.id, userId);
+    },
+  );
+
+  app.get(
+    '/notes/:id/revisions',
+    {
+      schema: {
+        tags,
+        summary: 'History: earlier states of the note, newest first (NOTE-24)',
+        params: IdParamsSchema,
+        response: { 200: z.array(RevisionSummarySchema) },
+      },
+    },
+    async (request) => {
+      await requireMemberRole(prisma, request.params.id, authOf(request).userId, 'viewer');
+      return listRevisions(prisma, request.params.id);
+    },
+  );
+
+  app.get(
+    '/notes/:id/revisions/:revisionId',
+    {
+      schema: {
+        tags,
+        summary: 'One earlier state of the note, with its content (NOTE-24)',
+        params: RevisionParamsSchema,
+        response: { 200: RevisionSchema },
+      },
+    },
+    async (request) => {
+      await requireMemberRole(prisma, request.params.id, authOf(request).userId, 'viewer');
+      const revision = await getRevision(prisma, request.params.id, request.params.revisionId);
+      if (!revision) throw notFound('Revision not found.');
+      return revision;
+    },
+  );
+
+  app.post(
+    '/notes/:id/revisions/:revisionId/restore',
+    {
+      schema: {
+        tags,
+        summary:
+          'Bring back an earlier state (editor, NOTE-24). The current state is kept in the history. 409 NOTE_VERSION_CONFLICT if outdated.',
+        params: RevisionParamsSchema,
+        body: RestoreRevisionSchema,
+        response: { 200: NoteSchema },
+      },
+    },
+    async (request) => {
+      const { userId } = authOf(request);
+      const { id: noteId, revisionId } = request.params;
+      await requireMemberRole(prisma, noteId, userId, 'editor');
+      const revision = await getRevision(prisma, noteId, revisionId);
+      if (!revision) throw notFound('Revision not found.');
+      const note = await prisma.note.findUniqueOrThrow({ where: { id: noteId }, select: { locked: true } });
+      if (note.locked) throw new AppError(409, 'NOTE_LOCKED', 'A locked note has no history.');
+      const update = { version: request.body.version, title: revision.title, type: revision.type, content: revision.content };
+      if (!(await applyNoteUpdate(prisma, noteId, userId, update, { mayChangeLock: false, forceRevision: true }))) {
+        throw versionConflict(await getNote(prisma, noteId, userId));
+      }
+      return getNote(prisma, noteId, userId);
     },
   );
 

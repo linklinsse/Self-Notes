@@ -15,6 +15,7 @@ import { relativeTime } from '../../lib/format';
 import { CategoryChip } from '../categories/CategoryChip';
 import { CategoryPicker } from '../categories/CategoryPicker';
 import { ShareDialog } from '../sharing/ShareDialog';
+import { HistoryDialog } from './HistoryDialog';
 import type { NoteSaver } from './draft';
 import { type NoteLock, PasswordDialog, UnlockScreen, lockingSaver, useNoteLock } from './locking';
 import { encryptContent, newNoteKey } from './noteCrypto';
@@ -87,6 +88,7 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
   const restore = useRestoreNote();
   const leave = useLeaveNote();
   const [shareOpen, setShareOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [confirm, setConfirm] = useState<'delete' | 'leave' | 'cancel' | 'unlock' | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [passwordDialog, setPasswordDialog] = useState<'lock' | 'change' | null>(null);
@@ -190,6 +192,19 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
     } catch (err) {
       toast(errorMessage(err), 'error');
       setConfirm(null);
+    }
+  }
+
+  /** NOTE-24: bring back an earlier version; what is on screen is saved first, and kept in the history. */
+  async function restoreRevision(revisionId: string) {
+    try {
+      await ctrl.save();
+      if (ctrl.getState().status === 'conflict' || ctrl.isDirty()) throw new Error('Save your changes first.');
+      store(await notesApi.restoreRevision(note.id, revisionId, ctrl.version));
+      toast('Earlier version restored');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+      throw err;
     }
   }
 
@@ -304,6 +319,17 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
                     </MenuItem>
                   </>
                 )}
+                {!note.locked && (
+                  <MenuItem
+                    icon={<Icon name="history" />}
+                    onClick={() => {
+                      close();
+                      setHistoryOpen(true);
+                    }}
+                  >
+                    History
+                  </MenuItem>
+                )}
                 <MenuItem
                   icon={<Icon name="archive" />}
                   onClick={() => {
@@ -369,6 +395,12 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
       </footer>
 
       <ShareDialog open={shareOpen} onClose={() => setShareOpen(false)} note={note} />
+      <HistoryDialog
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        note={note}
+        {...(readOnly ? {} : { onRestore: restoreRevision })}
+      />
       <ConfirmDialog
         open={confirm === 'delete'}
         title="Move this note to the trash?"

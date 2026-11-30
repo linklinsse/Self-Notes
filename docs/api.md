@@ -117,6 +117,9 @@ Base path: **`/api/v1`**. JSON everywhere. In development (`NODE_ENV=development
 | POST | `/notes/{id}/restore` | owner | | `Note`. Takes the note out of the trash. `404` if it is not in the trash. |
 | DELETE | `/notes/trash` | | | `{ deleted }`. Deletes for good every note of the caller's trash. |
 | PUT | `/notes/{id}/archived` | viewer | `{ archived }` | `204` (per user, NOTE-23). |
+| GET | `/notes/{id}/revisions` | viewer | | `[{ id, version, title, type, preview, editedAt, editedBy }]`: the note's earlier states, newest first (NOTE-24). `editedBy` is `null` for an edit through a share link. Empty for locked notes. |
+| GET | `/notes/{id}/revisions/{revisionId}` | viewer | | The same, with `content` instead of `preview`. |
+| POST | `/notes/{id}/revisions/{revisionId}/restore` | editor | `{ version }` | `Note` with `version + 1`: the revision's title, type and content become the note's. The state it replaces is added to the history. `409 NOTE_VERSION_CONFLICT` if `version` is outdated, `409 NOTE_LOCKED` for a locked note. |
 | PUT | `/notes/{id}/pinned` | viewer | `{ pinned }` | `204` (per user). Shown as **Favorites** in the app (NOTE-11). |
 | PUT | `/notes/{id}/categories` | viewer | `{ categoryIds: [] }` | `204`. Replaces the caller's own categories on this note. |
 

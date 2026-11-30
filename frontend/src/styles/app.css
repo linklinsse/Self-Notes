@@ -1588,6 +1588,70 @@ textarea:focus-visible {
 
 /* ---------- Markdown ---------- */
 
+/* NOTE-24: history of a note. */
+.revision-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.revision-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--sn-border-soft);
+  border-radius: var(--sn-r-md);
+  background: var(--sn-bg-raised);
+  color: var(--sn-text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.revision-row:hover {
+  border-color: var(--sn-border);
+}
+
+.revision-row svg {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  transform: rotate(-90deg);
+  color: var(--sn-text-2);
+}
+
+.revision-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.revision-row-preview {
+  min-width: 0;
+  color: var(--sn-text-2);
+  font-size: var(--sn-fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.revision-title {
+  margin: 4px 0 10px;
+  font-size: var(--sn-fs-lg);
+}
+
+.revision-title.is-untitled {
+  color: var(--sn-text-2);
+  font-style: italic;
+}
+
 .markdown {
   line-height: 1.7;
   overflow-wrap: anywhere;

@@ -9,6 +9,8 @@ import type {
   NoteList,
   NoteListQuery,
   Preferences,
+  Revision,
+  RevisionSummary,
   ShareLink,
   ShareRole,
   SharedNote,
@@ -58,6 +60,18 @@ export const notesApi = {
   emptyTrash: (): Promise<{ deleted: number }> => unwrap(api.DELETE('/api/v1/notes/trash')),
   setArchived: (noteId: string, archived: boolean) =>
     unwrap(api.PUT('/api/v1/notes/{id}/archived', { ...id(noteId), body: { archived } })),
+  /** NOTE-24: history. */
+  revisions: (noteId: string): Promise<RevisionSummary[]> =>
+    unwrap(api.GET('/api/v1/notes/{id}/revisions', id(noteId))),
+  revision: (noteId: string, revisionId: string): Promise<Revision> =>
+    unwrap(api.GET('/api/v1/notes/{id}/revisions/{revisionId}', { params: { path: { id: noteId, revisionId } } })),
+  restoreRevision: (noteId: string, revisionId: string, version: number): Promise<Note> =>
+    unwrap(
+      api.POST('/api/v1/notes/{id}/revisions/{revisionId}/restore', {
+        params: { path: { id: noteId, revisionId } },
+        body: { version },
+      }),
+    ),
   setPinned: (noteId: string, pinned: boolean) =>
     unwrap(api.PUT('/api/v1/notes/{id}/pinned', { ...id(noteId), body: { pinned } })),
   setCategories: (noteId: string, categoryIds: string[]) =>
