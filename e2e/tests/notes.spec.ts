@@ -125,14 +125,15 @@ test('NOTE-21: notes per row are chosen in the toolbar and kept on this device',
   await expect.poll(perRow).toBe(5);
 });
 
-test('NOTE-9 NOTE-4: a list card shows its first items, one per line, multiline items on several lines', async ({ page }) => {
+test('NOTE-9 NOTE-4 NOTE-21: a list card shows its first items, multiline items on several lines, as tall as a text card', async ({ page }) => {
   const items = ['- [ ] **Lait**', '  demi-écrémé', '- [x] Pain', ...Array.from({ length: 6 }, (_, i) => `- [ ] Item ${i + 1}`)];
   await createNote(user, { title: 'Courses', type: 'list', content: items.join('\n') });
   await page.reload();
   const lines = card(page, 'Courses').locator('.card-checklist li');
-  await expect(lines).toHaveCount(7); // 6 items, then "+2 more"
+  // 5 lines, as tall as a text card's preview: Lait (2 lines), Pain, Item 1, then "+5 more".
+  await expect(lines).toHaveCount(4);
   expect(await lines.first().locator('.card-check-text').innerText()).toBe('Lait\ndemi-écrémé');
   await expect(lines.nth(1)).toHaveClass(/is-done/);
-  await expect(lines.last()).toHaveText('+2 more');
+  await expect(lines.last()).toHaveText('+5 more');
   await expect(card(page, 'Courses')).toContainText('1/8');
 });
