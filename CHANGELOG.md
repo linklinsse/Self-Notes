@@ -6,6 +6,12 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
+### Added
+- **Make a copy** (NOTE-26), in the note menu: a new note of your own with the same content, titled "… (copy)". Works on notes shared with you too. API: `POST /notes/{id}/duplicate`.
+- **Formatting toolbar** (NOTE-27) in the text editor, kept at the top while you type: bold, italic, strikethrough, heading, lists, checkbox, quote, link and code. Applied again, a format comes off; Ctrl+Z undoes it.
+
 ## [0.9.0] - 2026-12-02
 
 ### Added

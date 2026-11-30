@@ -294,6 +294,25 @@ export function versionConflict(current: unknown): AppError {
   return new AppError(409, 'NOTE_VERSION_CONFLICT', 'The note was modified by someone else.', { current });
 }
 
+/**
+ * NOTE-26: a copy of a note the caller can read, owned by the caller: same type and content (a
+ * locked note stays locked, with the same password), the title followed by " (copy)", the
+ * caller's own categories. Not shared, not a favorite, not archived, no history.
+ */
+export async function duplicateNote(prisma: PrismaClient, noteId: string, userId: string): Promise<NoteDto> {
+  const source = await getNote(prisma, noteId, userId);
+  const title = source.title ? `${source.title} (copy)`.slice(0, 200) : '';
+  const copy = await createNote(prisma, userId, {
+    title,
+    type: source.type,
+    content: source.content,
+    locked: source.locked,
+    pinned: false,
+    categoryIds: source.categories.map((c) => c.id),
+  });
+  return copy;
+}
+
 /** NOTE-22: move a note to the trash, for everyone. Access (owner, live note) is checked by the caller. */
 export async function trashNote(db: Db, noteId: string): Promise<void> {
   await db.note.update({ where: { id: noteId }, data: { trashedAt: new Date() } });

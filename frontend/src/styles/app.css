@@ -1706,6 +1706,60 @@ textarea:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* NOTE-27: Markdown toolbar, in the note's sticky head while editing; scrolls sideways on phones. */
+.note-head-tools:empty {
+  display: none;
+}
+
+.md-toolbar {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  margin: 2px 0 0;
+  padding: 4px;
+  border-radius: var(--sn-r-md);
+  background: var(--sn-bg-raised);
+  scrollbar-width: none;
+}
+
+.md-toolbar button {
+  flex: none;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--sn-r-sm);
+  background: none;
+  color: var(--sn-text-1);
+  font: inherit;
+  font-size: var(--sn-fs-sm);
+  cursor: pointer;
+}
+
+.md-toolbar button:hover,
+.md-toolbar button:focus-visible {
+  background: var(--sn-accent-bg);
+  color: var(--sn-accent);
+}
+
+.md-toolbar .is-bold {
+  font-weight: 800;
+}
+
+.md-toolbar .is-italic {
+  font-style: italic;
+  font-family: var(--sn-font-display);
+}
+
+.md-toolbar .is-strike {
+  text-decoration: line-through;
+}
+
+.md-toolbar .is-mono {
+  font-family: var(--sn-font-mono);
+  font-size: var(--sn-fs-xs);
+}
+
 .markdown {
   line-height: 1.7;
   overflow-wrap: anywhere;
