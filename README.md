@@ -35,6 +35,7 @@ Self-Notes/
 ├── VERSION                  # Application version (single source of truth)
 ├── CHANGELOG.md             # Release notes (used for GitHub releases)
 ├── docker-compose.yml       # Full stack: backend (SQLite in ./db) + web
+├── docker-compose.override.example.yml  # Template for your local changes (docker-compose.override.yml, not in git)
 ├── .env.example             # Runtime configuration template
 ├── backend/                 # REST API (Fastify + Prisma)
 ├── frontend/                # Web app (React + Vite), served by nginx

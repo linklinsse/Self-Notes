@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Local changes to docker-compose.yml (docs/deployment.md)
+docker-compose.override.yml
 *.jks
 *.keystore
 keystore.properties

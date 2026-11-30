@@ -6,6 +6,11 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+### Added
+- Docker Compose: local changes go in `docker-compose.override.yml` (ignored by git, read automatically), so `git pull` keeps them. `docker-compose.override.example.yml` shows the common ones (container names, `restart`, reverse-proxy network). CI checks that the example merges.
+
 ## [0.5.1] - 2026-11-30
 
 ### Added

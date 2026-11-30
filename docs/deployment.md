@@ -109,7 +109,20 @@ notes.example.com {
 }
 ```
 
-If the proxy runs as another container, attach it to the compose network and remove the `ports:` mappings.
+If the proxy runs as another container, attach it to the compose network and remove the `ports:` mappings (in `docker-compose.override.yml`, below: `ports: !reset []`).
+
+## Your own changes (`docker-compose.override.yml`)
+
+Do not edit `docker-compose.yml`: the next `git pull` would conflict with your changes. Values (ports, folders, secrets) go in `.env`. Anything else (container names, `restart`, networks, labels, extra services) goes in `docker-compose.override.yml`, which git ignores and `docker compose` reads automatically on top of `docker-compose.yml`:
+
+```bash
+cp docker-compose.override.example.yml docker-compose.override.yml
+# keep only what you change
+docker compose config        # the merged result
+docker compose up -d
+```
+
+Lists are merged, not replaced: to remove an entry of `docker-compose.yml` (for example the `ports:` of `web`), write `ports: !reset []` (Docker Compose 2.24 or newer). If you already edited `docker-compose.yml`, move your changes into the override, then `git checkout docker-compose.yml`.
 
 ## Upgrades
 
@@ -117,6 +130,8 @@ If the proxy runs as another container, attach it to the compose network and rem
 git pull                      # or check out the tag vX.Y.Z
 docker compose up -d --build  # migrations run automatically when the backend starts
 ```
+
+`.env`, `docker-compose.override.yml` and the database folder are not tracked by git: an upgrade keeps them.
 
 ## Backups
 

@@ -1,0 +1,29 @@
+# Self-Notes: your own changes to docker-compose.yml, kept out of git.
+#
+#   cp docker-compose.override.example.yml docker-compose.override.yml
+#
+# `docker compose` reads docker-compose.override.yml automatically, on top of docker-compose.yml,
+# so `git pull` never conflicts with your changes (docker-compose.override.yml is in .gitignore).
+# Values (ports, folders, secrets) belong in .env; this file is for the rest. Keep only what you
+# change: everything below is an example. Check the result with `docker compose config`.
+# Needs Docker Compose 2.24 or newer for !reset and !override.
+
+services:
+  backend:
+    # A fixed container name, for scripts or monitoring.
+    container_name: SelfNotes-api
+    # Restart even after a manual stop once Docker restarts.
+    restart: always
+
+  web:
+    container_name: SelfNotes-web
+    restart: always
+    # Behind a reverse proxy running as a container: drop the host port and join its network.
+    # ports: !reset []
+    # networks:
+    #   - default
+    #   - proxy
+
+# networks:
+#   proxy:
+#     external: true
