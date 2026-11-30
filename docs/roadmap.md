@@ -59,7 +59,6 @@
 - Images and attachments
 - Android App Links (open `/s/…` links directly in the app), share-to-Self-Notes intent
 - Reminders
-- Export/import (Markdown zip)
 - Account deletion from the UI
 - Docker images published to GHCR on each release
 - Play Store (AAB), iOS

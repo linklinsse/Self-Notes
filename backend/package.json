@@ -30,6 +30,7 @@
     "argon2": "^0.45.2",
     "fastify": "^5.12.8",
     "fastify-type-provider-zod": "^7.0.0",
+    "fflate": "^0.8.3",
     "jose": "^6.2.18",
     "prisma": "^6.19.3",
     "zod": "^4.6.7"

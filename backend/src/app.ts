@@ -21,6 +21,7 @@ import { noteRoutes } from './modules/notes/routes.js';
 import { purgeTrash } from './modules/notes/service.js';
 import { publicShareRoutes } from './modules/sharing/public-routes.js';
 import { sharingRoutes } from './modules/sharing/routes.js';
+import { transferRoutes } from './modules/transfer/routes.js';
 import { userRoutes } from './modules/users/routes.js';
 import { registerAuth } from './plugins/auth.js';
 import { registerErrorHandler } from './plugins/error-handler.js';
@@ -134,6 +135,7 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
       await api.register(categoryRoutes);
       await api.register(sharingRoutes);
       await api.register(publicShareRoutes);
+      await api.register(transferRoutes);
     },
     { prefix: '/api/v1' },
   );
