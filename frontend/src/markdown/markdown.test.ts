@@ -58,7 +58,8 @@ describe('checklist line model', () => {
   it('moves items without moving raw lines', () => {
     const lines = parseLines(content);
     const [milk, , sub] = items(lines);
-    expect(serializeLines(moveItem(lines, sub!.key, milk!.key))).toBe('  - [ ] Sub\nA note line\n- [ ] Milk\n- [x] Bread');
+    // NOTE-28: a moved item takes the level of the item whose place it takes.
+    expect(serializeLines(moveItem(lines, sub!.key, milk!.key))).toBe('- [ ] Sub\nA note line\n- [ ] Milk\n- [x] Bread');
   });
 
   it('NOTE-4: an item may span several lines, written indented under it', () => {

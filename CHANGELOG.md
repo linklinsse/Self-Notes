@@ -6,6 +6,14 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-02
+
+### Added
+- **Sub-lists** (NOTE-28): list items can have items under them, up to 4 levels. Tab / Shift+Tab, or the two level buttons on the item being typed in, move an item in or out with its own sub-items. A chevron folds or unfolds the items under an item, and the fold is kept on the device. Dragging an item moves its sub-items too; removing one brings its sub-items up one level.
+
+### Changed
+- A list item dragged to another place takes that place's level (NOTE-28).
+
 ## [0.10.0] - 2026-12-02
 
 ### Added

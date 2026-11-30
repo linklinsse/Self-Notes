@@ -55,7 +55,10 @@ export function NoteEditorBody({
   readOnly,
   autoFocusTitle,
   head,
+  foldKey,
 }: {
+  /** NOTE-28: where folded list items are remembered (the note's id). */
+  foldKey?: string;
   state: DraftState;
   ctrl: DraftController;
   readOnly: boolean;
@@ -105,6 +108,7 @@ export function NoteEditorBody({
 
       {state.type === 'list' ? (
         <ChecklistEditor
+          foldKey={foldKey}
           content={state.content}
           readOnly={readOnly}
           onChange={(content) => ctrl.edit({ content })}

@@ -4,16 +4,22 @@ import { InlineMarkdown } from '../../markdown/Markdown';
 import {
   type ItemLine,
   type Line,
+  depthOf,
   firstLine,
   insertItem,
+  insertItemAfter,
   items,
   moveItem,
   parseLines,
   removeItem,
+  removeItemKeepChildren,
   serializeLines,
+  shiftItem,
   updateItem,
+  visibleItems,
 } from '../../markdown/listModel';
 import { platform } from '../../platform';
+import { storage } from '../../platform/storage';
 
 /** Keep the previous keys when the structure is unchanged, so rows and focus survive server updates. */
 function reconcile(prev: Line[], next: Line[]): Line[] {
@@ -23,7 +29,24 @@ function reconcile(prev: Line[], next: Line[]): Line[] {
   });
 }
 
-const depth = (line: ItemLine) => Math.min(4, Math.floor(line.indent.replace(/\t/g, '  ').length / 2));
+/**
+ * NOTE-28: which items are folded, saved on this device per note, by their first line (it survives
+ * moves and other people's edits; two items with the same first line fold together).
+ */
+function useFolded(foldKey: string | undefined) {
+  const key = foldKey ? `sn.folded.${foldKey}` : null;
+  const [folded, setFolded] = useState<Set<string>>(() => new Set(key ? (storage.getJson<string[]>(key) ?? []) : []));
+  const toggle = (item: ItemLine) =>
+    setFolded((prev) => {
+      const next = new Set(prev);
+      const id = firstLine(item.text);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      if (key) storage.set(key, next.size ? JSON.stringify([...next]) : null);
+      return next;
+    });
+  return { isFolded: (item: ItemLine) => folded.has(firstLine(item.text)), toggle };
+}
 
 /**
  * NOTE-4: on phones (the Android app, touch screens), Enter starts a new line in the item, and
@@ -54,7 +77,10 @@ export function ChecklistEditor({
   readOnly,
   onChange,
   onToggle,
+  foldKey,
 }: {
+  /** NOTE-28: keeps folded items folded on this device (the note's id, or the share token). */
+  foldKey?: string;
   content: string;
   readOnly: boolean;
   onChange: (content: string) => void;
@@ -72,6 +98,9 @@ export function ChecklistEditor({
   const list = useRef<HTMLUListElement>(null);
 
   const all = items(lines);
+  const { isFolded, toggle: toggleFold } = useFolded(foldKey);
+  const rows = visibleItems(lines, isFolded);
+  const visible = rows.map((r) => r.item);
 
   function commit(next: Line[]) {
     const text = serializeLines(next);
@@ -81,7 +110,10 @@ export function ChecklistEditor({
   }
 
   function addAfter(key: string | null, from: Line[] = lines) {
-    const result = insertItem(from, key ?? items(from).at(-1)?.key ?? null);
+    const after = key ? items(from).find((l) => l.key === key) : undefined;
+    const result = after
+      ? insertItemAfter(from, after.key, isFolded(after))
+      : insertItem(from, items(from).at(-1)?.key ?? null);
     commit(result.lines);
     setFocusKey(result.key);
   }
@@ -109,8 +141,13 @@ export function ChecklistEditor({
     commit(updateItem(lines, line.key, { text: value }));
   }
 
+  /** NOTE-28: one level deeper or shallower, with the item's sub-items. */
+  function shift(line: ItemLine, delta: 1 | -1) {
+    const next = shiftItem(lines, line.key, delta);
+    if (next !== lines) commit(next);
+  }
+
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>, line: ItemLine) {
-    const visible = all;
     const pos = visible.findIndex((l) => l.key === line.key);
     const { selectionStart, selectionEnd } = e.currentTarget;
     const onFirstLine = !line.text.slice(0, selectionStart).includes('\n');
@@ -124,6 +161,13 @@ export function ChecklistEditor({
         e.preventDefault();
         finishItem(line);
       }
+    } else if (e.key === 'Tab' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      shift(line, e.shiftKey ? -1 : 1);
+    } else if (e.key === 'Backspace' && line.text === '' && depthOf(line) > 0) {
+      // An empty sub-item first comes back one level, as in other editors.
+      e.preventDefault();
+      shift(line, -1);
     } else if (e.key === 'Backspace' && line.text === '') {
       e.preventDefault();
       const neighbour = visible[pos - 1] ?? visible[pos + 1];
@@ -157,14 +201,17 @@ export function ChecklistEditor({
     if (key && key !== dragKey) commit(moveItem(lines, dragKey, key));
   }
 
-  function renderRow(line: ItemLine) {
+  function renderRow({ item: line, depth, parent, hidden }: (typeof rows)[number]) {
     const editing = !readOnly && focusKey === line.key;
+    const folded = hidden > 0;
+    // Buttons that act on the item being typed in: keep the text area focused (touch too).
+    const keepFocus = (e: React.MouseEvent | React.PointerEvent) => e.preventDefault();
     return (
       <li
         key={line.key}
         data-key={line.key}
         className={`check-item ${line.checked ? 'is-done' : ''} ${dragKey === line.key ? 'is-dragging' : ''}`}
-        style={{ '--depth': depth(line) } as CSSProperties}
+        style={{ '--depth': Math.min(depth, 4) } as CSSProperties}
       >
         {!readOnly && (
           <span
@@ -177,6 +224,21 @@ export function ChecklistEditor({
           >
             <Icon name="grip" size={16} />
           </span>
+        )}
+        {parent ? (
+          <button
+            type="button"
+            className={`item-fold ${folded ? 'is-folded' : ''}`}
+            aria-expanded={!folded}
+            aria-label={`${folded ? 'Show' : 'Hide'} the items under ${firstLine(line.text) || 'this item'}`}
+            title={folded ? 'Show the items under it' : 'Hide the items under it'}
+            onMouseDown={keepFocus}
+            onClick={() => toggleFold(line)}
+          >
+            <Icon name="chevron" size={16} />
+          </button>
+        ) : (
+          <span className="item-fold-space" aria-hidden />
         )}
         <input
           type="checkbox"
@@ -206,6 +268,31 @@ export function ChecklistEditor({
             }}
           >
             {line.text ? <InlineMarkdown text={line.text} /> : 'Empty item'}
+            {folded && <span className="item-hidden-count"> +{hidden}</span>}
+          </span>
+        )}
+        {editing && (
+          // NOTE-28: on touch screens there is no Tab key.
+          <span className="item-shift">
+            <button
+              type="button"
+              aria-label="Move out one level"
+              title="Move out one level (Shift+Tab)"
+              disabled={depth === 0}
+              onMouseDown={keepFocus}
+              onClick={() => shift(line, -1)}
+            >
+              <Icon name="outdent" size={16} />
+            </button>
+            <button
+              type="button"
+              aria-label="Move in one level"
+              title="Move in one level (Tab)"
+              onMouseDown={keepFocus}
+              onClick={() => shift(line, 1)}
+            >
+              <Icon name="indent" size={16} />
+            </button>
           </span>
         )}
         {!readOnly && (
@@ -214,7 +301,8 @@ export function ChecklistEditor({
             className="item-remove"
             aria-label="Remove item"
             title="Remove item"
-            onClick={() => commit(removeItem(lines, line.key))}
+            onMouseDown={keepFocus}
+            onClick={() => commit(removeItemKeepChildren(lines, line.key))}
           >
             <Icon name="x" size={16} />
           </button>
@@ -228,7 +316,7 @@ export function ChecklistEditor({
   return (
     <div className="checklist">
       <ul className="check-items" ref={list}>
-        {all.map(renderRow)}
+        {rows.map(renderRow)}
       </ul>
       {!readOnly && (
         <button type="button" className="add-item" onClick={() => addAfter(null)}>

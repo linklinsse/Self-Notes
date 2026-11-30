@@ -393,6 +393,7 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
       }
     >
       <NoteEditorBody
+        foldKey={note.id}
         state={state}
         ctrl={ctrl}
         readOnly={readOnly}

@@ -92,15 +92,113 @@ export function removeItem(lines: Line[], key: string): Line[] {
   return lines.filter((l) => l.key !== key);
 }
 
-/** Move an item to the position of another item. Raw lines keep their positions. */
+const setIndent = (lines: Line[], key: string, indent: string): Line[] =>
+  lines.map((l) => (l.key === key && isItem(l) ? { ...l, indent } : l));
+
+/** NOTE-28: an item's level in the list: 0 for top items, 1 for their sub-items… (2 spaces each). */
+export const depthOf = (item: ItemLine) => Math.floor(indentWidth(item.indent) / 2);
+
+export const MAX_DEPTH = 4;
+
+const withDepth = (item: ItemLine, depth: number): ItemLine => ({ ...item, indent: '  '.repeat(Math.max(0, depth)) });
+
+/** NOTE-28: an item and the items under it (deeper, right after it), in order. */
+export function subtree(lines: Line[], key: string): ItemLine[] {
+  const list = items(lines);
+  const at = list.findIndex((l) => l.key === key);
+  if (at < 0) return [];
+  const root = depthOf(list[at]!);
+  let end = at + 1;
+  while (end < list.length && depthOf(list[end]!) > root) end++;
+  return list.slice(at, end);
+}
+
+export const hasChildren = (lines: Line[], key: string) => subtree(lines, key).length > 1;
+
+/** Rewrites the items in a new order (and indents), raw lines keeping their places. */
+function placeItems(lines: Line[], ordered: ItemLine[]): Line[] {
+  let i = 0;
+  return lines.map((l) => (isItem(l) ? ordered[i++]! : l));
+}
+
+/**
+ * NOTE-28: one level deeper (delta 1) or shallower (-1), with the items under it. An item goes at
+ * most one level below the item above it, and never below level MAX_DEPTH.
+ */
+export function shiftItem(lines: Line[], key: string, delta: 1 | -1): Line[] {
+  const list = items(lines);
+  const at = list.findIndex((l) => l.key === key);
+  if (at < 0) return lines;
+  const depth = depthOf(list[at]!);
+  const block = subtree(lines, key);
+  if (delta === -1 && depth === 0) return lines;
+  if (delta === 1) {
+    const above = list[at - 1];
+    if (!above || depth + 1 > depthOf(above) + 1) return lines;
+    if (Math.max(...block.map(depthOf)) + 1 > MAX_DEPTH) return lines;
+  }
+  const keys = new Set(block.map((l) => l.key));
+  return placeItems(
+    lines,
+    list.map((l) => (keys.has(l.key) ? withDepth(l, depthOf(l) + delta) : l)),
+  );
+}
+
+/** NOTE-28: removes one item; the items under it come up one level and stay where they are. */
+export function removeItemKeepChildren(lines: Line[], key: string): Line[] {
+  const below = new Set(subtree(lines, key).slice(1).map((l) => l.key));
+  return removeItem(lines, key).map((l) => (isItem(l) && below.has(l.key) ? withDepth(l, depthOf(l) - 1) : l));
+}
+
+/**
+ * Move an item, with the items under it, to the place of another item, at that item's level.
+ * Moving down puts it after the target and its sub-items. Raw lines keep their positions.
+ */
 export function moveItem(lines: Line[], fromKey: string, toKey: string): Line[] {
   const list = items(lines);
   const from = list.findIndex((l) => l.key === fromKey);
   const to = list.findIndex((l) => l.key === toKey);
   if (from < 0 || to < 0 || from === to) return lines;
-  const reordered = [...list];
-  const [moved] = reordered.splice(from, 1);
-  reordered.splice(to, 0, moved!);
-  let i = 0;
-  return lines.map((l) => (isItem(l) ? reordered[i++]! : l));
+  const block = subtree(lines, fromKey);
+  if (block.some((l) => l.key === toKey)) return lines; // not into its own sub-items
+  const shift = depthOf(list[to]!) - depthOf(list[from]!);
+  const moved = block.map((l) => withDepth(l, depthOf(l) + shift));
+  const keys = new Set(block.map((l) => l.key));
+  const rest = list.filter((l) => !keys.has(l.key));
+  let target = rest.findIndex((l) => l.key === toKey);
+  if (from < to) target += subtree(lines, toKey).length;
+  return placeItems(lines, [...rest.slice(0, target), ...moved, ...rest.slice(target)]);
+}
+
+/**
+ * NOTE-28: the items to show when `folded` items hide their sub-items. Each comes with its level
+ * and whether it has sub-items.
+ */
+export function visibleItems(lines: Line[], folded: (item: ItemLine) => boolean) {
+  const list = items(lines);
+  const out: { item: ItemLine; depth: number; parent: boolean; hidden: number }[] = [];
+  for (let i = 0; i < list.length; ) {
+    const item = list[i]!;
+    const size = subtree(lines, item.key).length;
+    const fold = size > 1 && folded(item);
+    out.push({ item, depth: depthOf(item), parent: size > 1, hidden: fold ? size - 1 : 0 });
+    i += fold ? size : 1;
+  }
+  return out;
+}
+
+/**
+ * NOTE-28: where Enter puts the next item: right after an item without sub-items, at its level;
+ * first under an open item that has some; after the whole group of a folded one.
+ */
+export function insertItemAfter(lines: Line[], key: string, folded: boolean): { lines: Line[]; key: string } {
+  const block = subtree(lines, key);
+  if (block.length <= 1) return insertItem(lines, key);
+  const parent = block[0]!;
+  if (folded) {
+    const result = insertItem(lines, block.at(-1)!.key);
+    return { lines: setIndent(result.lines, result.key, parent.indent), key: result.key };
+  }
+  const result = insertItem(lines, parent.key);
+  return { lines: setIndent(result.lines, result.key, '  '.repeat(depthOf(parent) + 1)), key: result.key };
 }
