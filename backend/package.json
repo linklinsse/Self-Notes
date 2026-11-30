@@ -17,6 +17,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "openapi": "tsx src/scripts/export-openapi.ts openapi.json",
+    "reset-password": "tsx --env-file-if-exists=.env src/scripts/reset-password.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

@@ -1386,6 +1386,35 @@ textarea:focus-visible {
   text-align: center;
 }
 
+/* AUTH-8 */
+.forgot-password {
+  color: var(--sn-text-2);
+  font-size: var(--sn-fs-sm);
+}
+
+.forgot-password summary {
+  cursor: pointer;
+  text-align: center;
+  color: var(--sn-link);
+}
+
+.forgot-password p {
+  margin: 10px 0 0;
+}
+
+.forgot-command {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--sn-r-sm);
+  background: var(--sn-code-bg);
+  color: var(--sn-text-1);
+  font-family: var(--sn-font-mono);
+  font-size: var(--sn-fs-xs);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .auth-footer {
   margin: 0;
   text-align: center;

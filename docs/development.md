@@ -100,6 +100,7 @@ CI calls these scripts and skips the ones that are missing:
 | `test` | ✅ (Vitest + real SQLite file) | ✅ (Vitest) |
 | `db:migrate` | ✅ | |
 | `openapi` | ✅ (writes `backend/openapi.json`) | |
+| `reset-password` | ✅ (AUTH-8: `npm --prefix backend run reset-password -- <username>`, on the dev database) | |
 | `api:types` | | ✅ (regenerate types from the backend's OpenAPI) |
 | `android:sync` | | ✅ (web build, then `cap sync android`) |
 | `cap` | | ✅ (Capacitor CLI: `npm --prefix frontend run cap -- <command>`) |

@@ -6,6 +6,11 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-02
+
+### Added
+- **Forgotten password** (AUTH-8): the server's administrator gives an account a new random password with `docker compose exec -u node backend node dist/scripts/reset-password.js <username>`, which also signs out all its sessions (without a username, it lists the accounts). The login page explains this under "Forgot your password?", with the command ready to copy.
+
 ## [0.7.0] - 2026-12-02
 
 ### Added

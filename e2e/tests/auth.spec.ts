@@ -36,3 +36,12 @@ test('AUTH-4: a reload keeps the user signed in', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('tab', { name: 'My notes' })).toBeVisible();
 });
+
+test('AUTH-8: the login page explains how to get a new password', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Username').fill('Ada');
+  await page.getByText('Forgot your password?').click();
+  await expect(page.locator('.forgot-command')).toHaveText(
+    'docker compose exec -u node backend node dist/scripts/reset-password.js ada',
+  );
+});

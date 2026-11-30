@@ -28,6 +28,28 @@ function AuthLayout({ title, children, footer }: { title: string; children: Rend
   );
 }
 
+/**
+ * AUTH-8: Self-Notes sends no email. The person who runs the server gives the account a new
+ * password with a command (docs/deployment.md).
+ */
+function ForgotPassword({ username }: { username: string }) {
+  const name = username.trim().toLowerCase() || '<username>';
+  return (
+    <details className="forgot-password">
+      <summary>Forgot your password?</summary>
+      <p>
+        Self-Notes sends no email. Ask the person who runs this server to give your account a new password. On the
+        server, they run:
+      </p>
+      <code className="forgot-command">docker compose exec -u node backend node dist/scripts/reset-password.js {name}</code>
+      <p>
+        You then sign in with the password they give you, and change it in Settings. Notes locked with their own
+        password stay locked: only that password opens them.
+      </p>
+    </details>
+  );
+}
+
 function messageFor(err: unknown): string {
   if (isApiError(err)) {
     if (err.isOffline) return "Can't reach the server. Check your connection or the server address.";
@@ -89,6 +111,7 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
+      <ForgotPassword username={username} />
     </AuthLayout>
   );
 }
