@@ -1,9 +1,17 @@
 /** NOTE-4: how much of a checklist is done, as a bar and "checked/total". Nothing for an empty list. */
-export function Progress({ checked, total, className }: { checked: number; total: number; className?: string }) {
+export function Progress({
+  checked,
+  total,
+  className,
+}: {
+  checked: number;
+  total: number;
+  className?: string;
+}) {
   if (total === 0) return null;
   return (
     <div
-      className={`progress ${className ?? ''}`}
+      className={`progress ${className ?? ""}`}
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={total}

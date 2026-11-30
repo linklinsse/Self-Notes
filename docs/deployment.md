@@ -39,6 +39,7 @@ Then open `PUBLIC_URL` (default http://localhost:9292) and create the first acco
 | `LOG_LEVEL` | `info` | Backend log level |
 | `SHARE_LINK_MAX_FAILURES` | `10` | Unknown share links an IP may request within `SHARE_LINK_BLOCK` before it is blocked for `SHARE_LINK_BLOCK` (NFR-3). `0` disables it. |
 | `SHARE_LINK_BLOCK` | `15m` | Counting window and block duration for the above. |
+| `TRASH_RETENTION_DAYS` | `7` | Days a deleted note stays in the trash before the server deletes it for good (NOTE-22), 1 to 3650. Checked at startup and every hour. |
 | `RATE_LIMIT` | `true` | The API's rate limits (300 requests per minute per IP, 10 sign-ins or sign-ups). Keep them on; the end-to-end tests turn them off. |
 | `TRUST_PROXY` | `1` | Number of reverse proxies in front of the API, used to find the client IP for rate limiting. `1` = the bundled nginx. Set it to `2` when you add your own HTTPS proxy in front. |
 

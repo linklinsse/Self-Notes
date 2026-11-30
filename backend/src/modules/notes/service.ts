@@ -4,7 +4,7 @@ import { AppError, badRequest, forbidden, notFound } from '../../errors.js';
 import { isEncryptedContent } from '../../lib/encrypted-content.js';
 import { contentKey, searchKey, titleKey } from '../../lib/fold.js';
 import { checklistPreview, plainPreview, taskProgress, textToList, toggleTaskItem } from '../../lib/tasklist.js';
-import { activeLinkWhere } from './access.js';
+import { type TrashAccess, activeLinkWhere, trashAllows } from './access.js';
 import type {
   CreateNoteInput,
   ListQuery,
@@ -38,7 +38,7 @@ function noteInclude(userId: string) {
 }
 
 type NoteWithRelations = Prisma.NoteGetPayload<{ include: ReturnType<typeof noteInclude> }>;
-type MemberView = { role: NoteRole; pinned: boolean };
+type MemberView = { role: NoteRole; pinned: boolean; archived: boolean };
 
 function baseView(note: NoteWithRelations, member: MemberView) {
   const owner = note.members[0]?.user;
@@ -50,6 +50,8 @@ function baseView(note: NoteWithRelations, member: MemberView) {
     version: note.version,
     role: member.role,
     pinned: member.pinned,
+    archived: member.archived,
+    trashedAt: note.trashedAt?.toISOString() ?? null,
     categories: note.categories.map(({ category }) => ({
       id: category.id,
       name: category.name,
@@ -77,13 +79,18 @@ function toSummary(note: NoteWithRelations, member: MemberView): NoteSummaryDto 
   };
 }
 
-/** The note as seen by a member. 404 for non-members. */
-export async function getNote(db: Db, noteId: string, userId: string): Promise<NoteDto> {
+/**
+ * The note as seen by a member. 404 for non-members, and for a note in the trash unless
+ * `trashed` is 'only' and the caller owns it (NOTE-22).
+ */
+export async function getNote(db: Db, noteId: string, userId: string, trashed: TrashAccess = 'live'): Promise<NoteDto> {
   const member = await db.noteMember.findUnique({
     where: { noteId_userId: { noteId, userId } },
     include: { note: { include: noteInclude(userId) } },
   });
   if (!member) throw notFound('Note not found.');
+  const inTrash = member.note.trashedAt !== null;
+  if (!trashAllows(trashed, inTrash, member.role)) throw notFound('Note not found.');
   return toNote(member.note, member);
 }
 
@@ -106,14 +113,16 @@ const ORDER_BY = {
 
 export async function listNotes(db: Db, userId: string, query: ListQuery) {
   const offset = decodeCursor(query.cursor);
+  // NOTE-22: the trash holds the caller's own notes only, whatever the scope.
   const role =
-    query.scope === 'mine'
+    query.scope === 'mine' || query.view === 'trash'
       ? ('owner' as const)
       : query.scope === 'shared'
         ? { in: ['editor', 'viewer'] as NoteRole[] }
         : undefined;
   const q = query.q ? searchKey(query.q) : '';
   const noteWhere: Prisma.NoteWhereInput = {
+    trashedAt: query.view === 'trash' ? { not: null } : null,
     ...(query.type ? { type: query.type } : {}),
     // NOTE-10: case and accents ignored, through the folded keys. Encrypted content is never
     // searched (NOTE-17): its key stays empty.
@@ -123,8 +132,15 @@ export async function listNotes(db: Db, userId: string, query: ListQuery) {
       : {}),
   };
   const rows = await db.noteMember.findMany({
-    where: { userId, ...(role ? { role } : {}), note: noteWhere },
-    orderBy: ORDER_BY[query.sort],
+    where: {
+      userId,
+      ...(role ? { role } : {}),
+      // NOTE-23: archived notes have their own view; the trash shows them too.
+      ...(query.view === 'trash' ? {} : { archived: query.view === 'archive' }),
+      note: noteWhere,
+    },
+    // NOTE-22: the trash lists the most recently deleted first.
+    orderBy: query.view === 'trash' ? [{ note: { trashedAt: 'desc' } }, { noteId: 'asc' }] : ORDER_BY[query.sort],
     skip: offset,
     take: query.limit + 1,
     include: { note: { include: noteInclude(userId) } },
@@ -268,4 +284,29 @@ export async function applyToggleItem(
 
 export function versionConflict(current: unknown): AppError {
   return new AppError(409, 'NOTE_VERSION_CONFLICT', 'The note was modified by someone else.', { current });
+}
+
+/** NOTE-22: move a note to the trash, for everyone. Access (owner, live note) is checked by the caller. */
+export async function trashNote(db: Db, noteId: string): Promise<void> {
+  await db.note.update({ where: { id: noteId }, data: { trashedAt: new Date() } });
+}
+
+/** NOTE-22: take a note out of the trash. Access (owner, note in the trash) is checked by the caller. */
+export async function restoreNote(db: Db, noteId: string): Promise<void> {
+  await db.note.update({ where: { id: noteId }, data: { trashedAt: null } });
+}
+
+/** NOTE-22: delete for good every note of the user's trash. Returns how many were deleted. */
+export async function emptyTrash(db: Db, userId: string): Promise<number> {
+  const { count } = await db.note.deleteMany({
+    where: { trashedAt: { not: null }, members: { some: { userId, role: 'owner' } } },
+  });
+  return count;
+}
+
+/** NOTE-22: delete for good the notes that have been in the trash for `retentionDays` days. */
+export async function purgeTrash(db: Db, retentionDays: number, now = new Date()): Promise<number> {
+  const before = new Date(now.getTime() - retentionDays * 24 * 60 * 60 * 1000);
+  const { count } = await db.note.deleteMany({ where: { trashedAt: { not: null, lte: before } } });
+  return count;
 }

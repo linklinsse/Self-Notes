@@ -40,7 +40,7 @@ This document defines **what** Self-Notes does. Requirement IDs (`NOTE-3`, `SHAR
 | NOTE-9 | The home screen shows the user's notes as cards (title, preview, categories, sharing indicator) in an aligned grid. The card of a list note shows its first items as a small checklist (checked items struck through, multiline items on several lines), then "+N more": the checklist takes the height of a text card's preview, so list cards are no taller than text cards. It has two tabs: **My notes** and **Shared with me**. The user picks the order: **favorites first** then last updated (default), **last updated**, **A to Z** (accents and case ignored, untitled notes last), or **by category** (one section per category, in the user's category order, then "No category"). The choice is saved on the account. |
 | NOTE-10 | Search matches text in titles and content, ignoring case and accents ("ete" finds "Été"). Notes can be filtered by category and by type. |
 | NOTE-11 | **Favorites** (a star on the note) are per user. Marking a shared note as a favorite only affects the user who does it. The API calls it `pinned`. |
-| NOTE-12 | Only the owner can delete a note. Deleting it removes it for every member and invalidates all its share links. |
+| NOTE-12 | Only the owner can delete a note. Deleting moves it to the **trash** (NOTE-22): it disappears for every member and its share links stop working until the owner restores it. Only the owner can delete it **for good**, from the trash or at once. |
 | NOTE-13 | **Concurrent edits:** every note has a `version` number. An update made from an outdated version is rejected (HTTP 409). The client then shows the latest content and lets the user reapply their change. |
 | NOTE-14 | **Cancel:** while editing, the user can cancel. The note goes back to how it was when the editor was opened, including the changes autosave already sent, and the app returns to the notes list. Cancelling a note created just now deletes it. A confirmation is asked first. |
 | NOTE-15 | **Links, addresses and phone numbers are clickable** when a note is shown (text note preview, checklist items, share links). Web addresses (`https://…`, `www.…`) open in the browser, email addresses in the mail app. Postal addresses ("12 rue de la Paix, 75002 Paris", "221B Baker Street") open with a maps app: no provider is imposed, and on Android the user chooses among the installed maps apps. Phone numbers ("06 12 34 56 78", "+33 6 12 34 56 78") open the dialer. |
@@ -50,6 +50,8 @@ This document defines **what** Self-Notes does. Requirement IDs (`NOTE-3`, `SHAR
 | NOTE-19 | **Mermaid diagrams**: a fenced code block with the `mermaid` language is drawn as a diagram (flowchart, sequence, pie, Gantt…), in the theme's colors. A diagram with a syntax error shows the error and its source. |
 | NOTE-21 | Cards of the notes grid are compact (a title, at most 4 lines of preview, progress, categories, date). The number of notes per row is chosen with the grid button next to the sort menu: **automatic** (as many as fit, the default) or **1 to 6**. However many notes a row holds, nothing goes past the edge of a card: long words wrap and the paddings get thinner. The choice is saved on the device, not on the account: a phone and a computer need different numbers. On very narrow cards the text gets smaller and the icons go under the title. |
 | NOTE-20 | In a note, the **title, the categories and the checklist progress bar stay at the top** while the content scrolls, and the title gets smaller once the page has scrolled. Categories are shown under the title. On phones, the note's top bar shows icons only. |
+| NOTE-22 | **Trash.** A deleted note waits in its owner's trash (**Trash**, from the menu of the home screen), most recently deleted first, with the date it was deleted. The owner can **restore** it, as it was (content, members, links, categories, favorites, archive), or **delete it for good**, one note or the whole trash (**Empty trash**), after a confirmation. Notes are deleted for good automatically after `TRASH_RETENTION_DAYS` days in the trash (7 by default, shown on the Trash page). Right after moving a note to the trash, an **Undo** button brings it back. A note just created and cancelled (NOTE-14) skips the trash. Members and share links never see a note in the trash. |
+| NOTE-23 | **Archive.** Any member can archive a note, **for themselves only** (like favorites): it leaves their grid and their widgets and waits in **Archive** (menu of the home screen), where it can be opened, edited and unarchived. Others are not affected. An archived note shows an "Archived" badge; right after archiving, an **Undo** button brings it back. |
 
 ## 4. Categories
 
@@ -92,7 +94,8 @@ This document defines **what** Self-Notes does. Requirement IDs (`NOTE-3`, `SHAR
 | Favorite, tag with own categories | ✅ | ✅ (members only) | ✅ (members only) |
 | Manage members and links | ✅ | ❌ | ❌ |
 | Lock with a password, change or remove it (NOTE-17) | ✅ | ❌ | ❌ |
-| Delete note | ✅ | ❌ | ❌ |
+| Move to the trash, restore, delete for good (NOTE-12, NOTE-22) | ✅ | ❌ | ❌ |
+| Archive for oneself (NOTE-23) | ✅ | ✅ (members only) | ✅ (members only) |
 | Leave note | — | ✅ (members only) | ✅ (members only) |
 
 ## 6. Themes
@@ -113,7 +116,7 @@ Home-screen widgets in the APK. They are native Android code (not the WebView) a
 
 | ID | Requirement |
 |----|-------------|
-| WIDGET-1 | **Notes** widget: a scrollable list of notes. It is configured when placed: scope (**My notes**, **Shared with me** or **All**) and an optional category. |
+| WIDGET-1 | **Notes** widget: a scrollable list of notes. It is configured when placed: scope (**My notes**, **Shared with me** or **All**) and an optional category. Archived notes (NOTE-23) and notes in the trash (NOTE-22) are not listed. |
 | WIDGET-2 | **Notes by type** widget: the same list, limited to one type (**text** or **list**) chosen when placed. It has the same optional scope and category. |
 | WIDGET-3 | **Note** widget: the content of one note, chosen when placed from a searchable list of the user's notes. |
 | WIDGET-4 | Each list row shows the title (or the first line if there is no title), a short preview, category colors and a type icon. List notes also show progress (`3/7`). Pinned notes come first, then the most recently updated, up to 50 notes. |
@@ -123,7 +126,7 @@ Home-screen widgets in the APK. They are native Android code (not the WebView) a
 | WIDGET-8 | Widgets refresh **every 15 minutes** when the device is online (the shortest period Android allows), and **when the app leaves the screen** (Home, another app, closed from Recents). They also refresh when the app saves a note, when the session or theme changes, and when the refresh button is tapped. When offline they keep showing the last data, with the time it was received ("Offline · updated 14:05"). |
 | WIDGET-9 | **No daily login:** widgets use the app's session, and their periodic refresh keeps that session alive (AUTH-4). If the user logs out or the session ends, widgets show "Sign in to Self-Notes" and open the app when tapped. |
 | WIDGET-10 | Widgets use the colors of the user's current theme. |
-| WIDGET-11 | If the note behind a Note widget is deleted or no longer shared with the user, the widget shows "Note unavailable" with a button to pick another note. |
+| WIDGET-11 | If the note behind a Note widget is deleted (or in the trash, NOTE-22) or no longer shared with the user, the widget shows "Note unavailable" with a button to pick another note. |
 | WIDGET-12 | Widgets can be resized. Minimum size is 2×2 cells for Note and 3×2 for the list widgets. |
 
 > Widget content is visible to anyone who can see the home screen. That is the user's choice when they place a widget.
@@ -151,4 +154,4 @@ Home-screen widgets in the APK. They are native Android code (not the WebView) a
 
 ## 10. Out of scope for v1
 
-These are tracked in the [roadmap](roadmap.md): offline mode, real-time collaborative editing, attachments and images, archive and trash, reminders, Android App Links (opening `/s/…` links in the app), Play Store publishing, iOS, export/import, and account deletion from the UI.
+These are tracked in the [roadmap](roadmap.md): offline mode, real-time collaborative editing, attachments and images, reminders, Android App Links (opening `/s/…` links in the app), Play Store publishing, iOS, export/import, and account deletion from the UI.

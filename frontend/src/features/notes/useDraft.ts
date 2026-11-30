@@ -1,6 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { NoteBase } from '../../api/types';
-import { DraftController, type NoteSaver } from './draft';
+import { useEffect, useState, useSyncExternalStore } from "react";
+import type { NoteBase } from "../../api/types";
+import { DraftController, type NoteSaver } from "./draft";
 
 /** Bind a DraftController to a component: autosave, save on hide/leave, adopt newer server versions. */
 export function useDraft(server: NoteBase, saver: NoteSaver) {
@@ -18,7 +18,7 @@ export function useDraft(server: NoteBase, saver: NoteSaver) {
 
   useEffect(() => {
     const onHide = () => {
-      if (document.visibilityState === 'hidden') void ctrl.save();
+      if (document.visibilityState === "hidden") void ctrl.save();
     };
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (ctrl.isDirty()) {
@@ -26,11 +26,11 @@ export function useDraft(server: NoteBase, saver: NoteSaver) {
         e.preventDefault();
       }
     };
-    document.addEventListener('visibilitychange', onHide);
-    window.addEventListener('beforeunload', onBeforeUnload);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("beforeunload", onBeforeUnload);
     return () => {
-      document.removeEventListener('visibilitychange', onHide);
-      window.removeEventListener('beforeunload', onBeforeUnload);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("beforeunload", onBeforeUnload);
     };
   }, [ctrl]);
 

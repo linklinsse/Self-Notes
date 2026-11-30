@@ -1,19 +1,19 @@
-import { type ReactNode, useEffect, useState } from 'react';
-import type { DraftController, DraftState, SaveStatus } from './draft';
-import { Icon, type IconName } from '../../components/Icon';
-import { Progress } from '../../components/Progress';
-import { taskProgress } from '../../markdown/tasklist';
-import { Button, ErrorNote } from '../../components/ui';
-import { ChecklistEditor } from './ChecklistEditor';
-import { TextEditor } from './TextEditor';
+import { type ReactNode, useEffect, useState } from "react";
+import type { DraftController, DraftState, SaveStatus } from "./draft";
+import { Icon, type IconName } from "../../components/Icon";
+import { Progress } from "../../components/Progress";
+import { taskProgress } from "../../markdown/tasklist";
+import { Button, ErrorNote } from "../../components/ui";
+import { ChecklistEditor } from "./ChecklistEditor";
+import { TextEditor } from "./TextEditor";
 
 const STATUS: Record<SaveStatus, { label: string; icon: IconName | null }> = {
-  saved: { label: 'Saved', icon: 'check' },
-  pending: { label: 'Editing…', icon: null },
-  saving: { label: 'Saving…', icon: null },
-  offline: { label: 'Offline, will retry', icon: 'cloudOff' },
-  conflict: { label: 'Conflict', icon: 'alert' },
-  error: { label: 'Not saved', icon: 'alert' },
+  saved: { label: "Saved", icon: "check" },
+  pending: { label: "Editing…", icon: null },
+  saving: { label: "Saving…", icon: null },
+  offline: { label: "Offline, will retry", icon: "cloudOff" },
+  conflict: { label: "Conflict", icon: "alert" },
+  error: { label: "Not saved", icon: "alert" },
 };
 
 export function SaveStatusBadge({ status }: { status: SaveStatus }) {
@@ -33,12 +33,14 @@ function useScrolled(threshold: number): boolean {
     let frame = 0;
     const onScroll = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setScrolled(window.scrollY > threshold));
+      frame = requestAnimationFrame(() =>
+        setScrolled(window.scrollY > threshold),
+      );
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener("scroll", onScroll);
     };
   }, [threshold]);
   return scrolled;
@@ -63,56 +65,74 @@ export function NoteEditorBody({
   head?: ReactNode;
 }) {
   const compact = useScrolled(24);
-  const progress = state.type === 'list' ? taskProgress(state.content) : null;
+  const progress = state.type === "list" ? taskProgress(state.content) : null;
   return (
     <article className="editor">
-      {state.status === 'conflict' && (
+      {state.status === "conflict" && (
         <div className="banner banner-warning" role="alert">
           <Icon name="alert" />
           <p>This note was changed somewhere else while you were editing it.</p>
           <div className="banner-actions">
-            <Button variant="ghost" onClick={() => ctrl.resolveConflict('theirs')}>
+            <Button
+              variant="ghost"
+              onClick={() => ctrl.resolveConflict("theirs")}
+            >
               Use their version
             </Button>
-            <Button variant="primary" onClick={() => ctrl.resolveConflict('mine')}>
+            <Button
+              variant="primary"
+              onClick={() => ctrl.resolveConflict("mine")}
+            >
               Keep mine
             </Button>
           </div>
         </div>
       )}
-      {state.status === 'error' && state.error && <ErrorNote>{state.error}</ErrorNote>}
+      {state.status === "error" && state.error && (
+        <ErrorNote>{state.error}</ErrorNote>
+      )}
 
-      <header className={`note-head ${compact ? 'is-compact' : ''}`}>
+      <header className={`note-head ${compact ? "is-compact" : ""}`}>
         <input
           className="title-input"
           value={state.title}
           readOnly={readOnly}
-          placeholder={readOnly ? 'Untitled' : 'Title'}
+          placeholder={readOnly ? "Untitled" : "Title"}
           maxLength={200}
           aria-label="Title"
           autoFocus={autoFocusTitle}
           onChange={(e) => ctrl.edit({ title: e.target.value })}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') e.currentTarget.blur();
+            if (e.key === "Enter") e.currentTarget.blur();
           }}
         />
         {head}
-        {progress && <Progress checked={progress.checked} total={progress.total} className="checklist-progress" />}
+        {progress && (
+          <Progress
+            checked={progress.checked}
+            total={progress.total}
+            className="checklist-progress"
+          />
+        )}
       </header>
 
-      {state.type === 'list' ? (
+      {state.type === "list" ? (
         <ChecklistEditor
           content={state.content}
           readOnly={readOnly}
           onChange={(content) => ctrl.edit({ content })}
-          onToggle={(index, text, checked) => void ctrl.toggleItem(index, text, checked)}
+          onToggle={(index, text, checked) =>
+            void ctrl.toggleItem(index, text, checked)
+          }
         />
       ) : (
         <TextEditor
           content={state.content}
           readOnly={readOnly}
           onChange={(content) => ctrl.edit({ content })}
-          onToggleTask={(index, text, checked) => void ctrl.toggleItem(index, text, checked)}
+          onToggleTask={(index, text, checked) =>
+            void ctrl.toggleItem(index, text, checked)
+          }
         />
       )}
     </article>

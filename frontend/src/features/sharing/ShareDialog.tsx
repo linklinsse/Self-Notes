@@ -1,40 +1,56 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
-import { sharingApi } from '../../api/endpoints';
-import { errorMessage, isApiError } from '../../api/errors';
-import { keys } from '../../api/queries';
-import type { Note, ShareRole } from '../../api/types';
-import { Dialog } from '../../components/Dialog';
-import { Icon } from '../../components/Icon';
-import { useToast } from '../../components/Toast';
-import { Button, ErrorNote, IconButton, Spinner } from '../../components/ui';
-import { relativeTime } from '../../lib/format';
-import { usernameInputProps } from '../auth/username';
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type FormEvent, useState } from "react";
+import { sharingApi } from "../../api/endpoints";
+import { errorMessage, isApiError } from "../../api/errors";
+import { keys } from "../../api/queries";
+import type { Note, ShareRole } from "../../api/types";
+import { Dialog } from "../../components/Dialog";
+import { Icon } from "../../components/Icon";
+import { useToast } from "../../components/Toast";
+import { Button, ErrorNote, IconButton, Spinner } from "../../components/ui";
+import { relativeTime } from "../../lib/format";
+import { usernameInputProps } from "../auth/username";
 
-const ROLE_LABEL: Record<string, string> = { owner: 'Owner', editor: 'Can edit', viewer: 'Read-only' };
+const ROLE_LABEL: Record<string, string> = {
+  owner: "Owner",
+  editor: "Can edit",
+  viewer: "Read-only",
+};
 
 const EXPIRY = [
-  { label: 'Never expires', days: 0 },
-  { label: 'Expires in 1 day', days: 1 },
-  { label: 'Expires in 7 days', days: 7 },
-  { label: 'Expires in 30 days', days: 30 },
+  { label: "Never expires", days: 0 },
+  { label: "Expires in 1 day", days: 1 },
+  { label: "Expires in 7 days", days: 7 },
+  { label: "Expires in 30 days", days: 30 },
 ];
 
 /** SHARE-1 … SHARE-9: members by username, and share links. */
-export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: () => void; note: Note }) {
-  const isOwner = note.role === 'owner';
+export function ShareDialog({
+  open,
+  onClose,
+  note,
+}: {
+  open: boolean;
+  onClose: () => void;
+  note: Note;
+}) {
+  const isOwner = note.role === "owner";
   const client = useQueryClient();
   const toast = useToast();
-  const members = useQuery({ queryKey: keys.members(note.id), queryFn: () => sharingApi.members(note.id), enabled: open });
+  const members = useQuery({
+    queryKey: keys.members(note.id),
+    queryFn: () => sharingApi.members(note.id),
+    enabled: open,
+  });
   const links = useQuery({
     queryKey: keys.links(note.id),
     queryFn: () => sharingApi.links(note.id),
     enabled: open && isOwner,
   });
 
-  const [username, setUsername] = useState('');
-  const [role, setRole] = useState<ShareRole>('editor');
-  const [linkRole, setLinkRole] = useState<ShareRole>('viewer');
+  const [username, setUsername] = useState("");
+  const [role, setRole] = useState<ShareRole>("editor");
+  const [linkRole, setLinkRole] = useState<ShareRole>("viewer");
   const [expiryDays, setExpiryDays] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,7 +59,7 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
     void client.invalidateQueries({ queryKey: keys.members(note.id) });
     void client.invalidateQueries({ queryKey: keys.links(note.id) });
     void client.invalidateQueries({ queryKey: keys.note(note.id) });
-    void client.invalidateQueries({ queryKey: [...keys.notes, 'list'] });
+    void client.invalidateQueries({ queryKey: [...keys.notes, "list"] });
   };
 
   async function run(action: () => Promise<unknown>, success?: string) {
@@ -55,10 +71,10 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
       refresh();
     } catch (err) {
       setError(
-        isApiError(err, 'NOT_FOUND') && username
-          ? 'No account has this username on this server.'
-          : isApiError(err, 'ALREADY_MEMBER')
-            ? 'This person already has access.'
+        isApiError(err, "NOT_FOUND") && username
+          ? "No account has this username on this server."
+          : isApiError(err, "ALREADY_MEMBER")
+            ? "This person already has access."
             : errorMessage(err),
       );
     } finally {
@@ -69,9 +85,9 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
   async function copy(url: string) {
     try {
       await navigator.clipboard.writeText(url);
-      toast('Link copied');
+      toast("Link copied");
     } catch {
-      window.prompt('Copy this link', url);
+      window.prompt("Copy this link", url);
     }
   }
 
@@ -79,13 +95,15 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
     e.preventDefault();
     void run(async () => {
       await sharingApi.addMember(note.id, username, role);
-      setUsername('');
-    }, 'Shared');
+      setUsername("");
+    }, "Shared");
   }
 
   function createLink() {
     void run(async () => {
-      const expiresAt = expiryDays ? new Date(Date.now() + expiryDays * 86_400_000).toISOString() : undefined;
+      const expiresAt = expiryDays
+        ? new Date(Date.now() + expiryDays * 86_400_000).toISOString()
+        : undefined;
       const link = await sharingApi.createLink(note.id, linkRole, expiresAt);
       await copy(link.url);
     });
@@ -97,7 +115,8 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
       {note.locked && (
         <p className="share-locked muted small">
           <Icon name="lock" size={16} />
-          This note is locked: people you share it with, by name or by link, need its password to read it.
+          This note is locked: people you share it with, by name or by link,
+          need its password to read it.
         </p>
       )}
 
@@ -113,7 +132,11 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
               onChange={(e) => setUsername(e.target.value)}
               aria-label="Username"
             />
-            <select value={role} onChange={(e) => setRole(e.target.value as ShareRole)} aria-label="Access">
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value as ShareRole)}
+              aria-label="Access"
+            >
               <option value="editor">Can edit</option>
               <option value="viewer">Read-only</option>
             </select>
@@ -134,12 +157,20 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
                 <span className="share-who">
                   <strong>{m.user.username}</strong>
                 </span>
-                {isOwner && m.role !== 'owner' ? (
+                {isOwner && m.role !== "owner" ? (
                   <>
                     <select
                       value={m.role}
                       aria-label={`Access for ${m.user.username}`}
-                      onChange={(e) => void run(() => sharingApi.setRole(note.id, m.user.id, e.target.value as ShareRole))}
+                      onChange={(e) =>
+                        void run(() =>
+                          sharingApi.setRole(
+                            note.id,
+                            m.user.id,
+                            e.target.value as ShareRole,
+                          ),
+                        )
+                      }
                     >
                       <option value="editor">Can edit</option>
                       <option value="viewer">Read-only</option>
@@ -147,7 +178,12 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
                     <IconButton
                       icon="x"
                       label={`Remove ${m.user.username}`}
-                      onClick={() => void run(() => sharingApi.removeMember(note.id, m.user.id), 'Access removed')}
+                      onClick={() =>
+                        void run(
+                          () => sharingApi.removeMember(note.id, m.user.id),
+                          "Access removed",
+                        )
+                      }
                     />
                   </>
                 ) : (
@@ -162,13 +198,23 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
       {isOwner && (
         <section className="share-section">
           <h3>Links</h3>
-          <p className="muted small">Anyone with the link can open the note, without an account.</p>
+          <p className="muted small">
+            Anyone with the link can open the note, without an account.
+          </p>
           <div className="share-add">
-            <select value={linkRole} onChange={(e) => setLinkRole(e.target.value as ShareRole)} aria-label="Link access">
+            <select
+              value={linkRole}
+              onChange={(e) => setLinkRole(e.target.value as ShareRole)}
+              aria-label="Link access"
+            >
               <option value="viewer">Read-only</option>
               <option value="editor">Can edit</option>
             </select>
-            <select value={expiryDays} onChange={(e) => setExpiryDays(Number(e.target.value))} aria-label="Expiry">
+            <select
+              value={expiryDays}
+              onChange={(e) => setExpiryDays(Number(e.target.value))}
+              aria-label="Expiry"
+            >
               {EXPIRY.map((x) => (
                 <option key={x.days} value={x.days}>
                   {x.label}
@@ -190,15 +236,28 @@ export function ShareDialog({ open, onClose, note }: { open: boolean; onClose: (
                     <strong>{ROLE_LABEL[l.role]}</strong>
                     <small>
                       Created {relativeTime(l.createdAt)}
-                      {l.expiresAt ? ` · expires ${relativeTime(l.expiresAt)}` : ''}
-                      {l.lastUsedAt ? ` · opened ${relativeTime(l.lastUsedAt)}` : ''}
+                      {l.expiresAt
+                        ? ` · expires ${relativeTime(l.expiresAt)}`
+                        : ""}
+                      {l.lastUsedAt
+                        ? ` · opened ${relativeTime(l.lastUsedAt)}`
+                        : ""}
                     </small>
                   </span>
-                  <IconButton icon="copy" label="Copy link" onClick={() => void copy(l.url)} />
+                  <IconButton
+                    icon="copy"
+                    label="Copy link"
+                    onClick={() => void copy(l.url)}
+                  />
                   <IconButton
                     icon="trash"
                     label="Revoke link"
-                    onClick={() => void run(() => sharingApi.revokeLink(note.id, l.id), 'Link revoked')}
+                    onClick={() =>
+                      void run(
+                        () => sharingApi.revokeLink(note.id, l.id),
+                        "Link revoked",
+                      )
+                    }
                   />
                 </li>
               ))}

@@ -56,7 +56,6 @@
 ### Later
 - Offline mode with sync (APK)
 - Real-time collaborative editing (WebSocket / CRDT)
-- Archive and trash
 - Images and attachments
 - Android App Links (open `/s/…` links directly in the app), share-to-Self-Notes intent
 - Reminders

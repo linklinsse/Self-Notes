@@ -1,8 +1,14 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import type { ReactNode } from "react";
+import { Link } from "react-router";
 
 /** Page frame: sticky top bar + centered content. */
-export function AppShell({ bar, children }: { bar: ReactNode; children: ReactNode }) {
+export function AppShell({
+  bar,
+  children,
+}: {
+  bar: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="shell">
       <header className="topbar">

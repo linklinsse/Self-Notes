@@ -6,6 +6,12 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-01
+
+### Added
+- **Trash** (NOTE-22): deleting a note moves it to its owner's trash (menu of the home screen → Trash), with an **Undo** button right after. From the trash, a note is restored as it was, or deleted for good, one by one or all at once (**Empty trash**). The server deletes notes for good after `TRASH_RETENTION_DAYS` days in the trash (7 by default). Members and share links lose a note while it is in the trash. API: `DELETE /notes/{id}` moves to the trash (`?permanent=true` deletes at once), `POST /notes/{id}/restore`, `DELETE /notes/trash`, `GET /notes?view=trash`, `GET /notes/{id}?trashed=true`, `trashedAt` on notes, `trashRetentionDays` in `/api/health`.
+- **Archive** (NOTE-23): any member archives a note for themselves only. It leaves their grid and their widgets and waits in Archive (menu of the home screen), from where it can be opened and unarchived. API: `PUT /notes/{id}/archived`, `GET /notes?view=archive`, `archived` on notes.
+
 ## [0.5.2] - 2026-11-30
 
 ### Removed

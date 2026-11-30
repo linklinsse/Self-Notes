@@ -1,10 +1,15 @@
-import { type ReactNode, createContext, useContext, useLayoutEffect } from 'react';
-import type { Preferences } from '../api/types';
-import { PREFS_KEY, useAuth } from '../auth/AuthProvider';
-import { platform } from '../platform';
-import { storage } from '../platform/storage';
-import { applyTheme } from './apply';
-import { THEMES, type Theme, activeTheme } from './index';
+import {
+  type ReactNode,
+  createContext,
+  useContext,
+  useLayoutEffect,
+} from "react";
+import type { Preferences } from "../api/types";
+import { PREFS_KEY, useAuth } from "../auth/AuthProvider";
+import { platform } from "../platform";
+import { storage } from "../platform/storage";
+import { applyTheme } from "./apply";
+import { THEMES, type Theme, activeTheme } from "./index";
 
 const ThemeContext = createContext<Theme>(THEMES.blushNoir!);
 
@@ -12,7 +17,9 @@ const ThemeContext = createContext<Theme>(THEMES.blushNoir!);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const { state } = useAuth();
   const prefs: Preferences =
-    state.status === 'authenticated' ? state.user.preferences : (storage.getJson<Preferences>(PREFS_KEY) ?? {});
+    state.status === "authenticated"
+      ? state.user.preferences
+      : (storage.getJson<Preferences>(PREFS_KEY) ?? {});
   const theme = activeTheme(prefs);
 
   useLayoutEffect(() => {
@@ -34,7 +41,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     });
   }, [theme]);
 
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
+  );
 }
 
 export function useTheme(): Theme {

@@ -46,6 +46,8 @@ Base path: **`/api/v1`**. JSON everywhere. In development (`NODE_ENV=development
   "version": 7,
   "role": "owner",
   "pinned": true,
+  "archived": false,
+  "trashedAt": null,
   "categories": [{ "id": "…", "name": "Home", "color": "#E57373" }],
   "owner": { "id": "…", "username": "alice" },
   "shared": true,
@@ -55,7 +57,7 @@ Base path: **`/api/v1`**. JSON everywhere. In development (`NODE_ENV=development
 }
 ```
 
-`role`, `pinned` and `categories` are **from the caller's point of view**. `shared` is true when the note has other members or active links. `updatedBy` is `null` when the last edit came through a share link.
+`role`, `pinned`, `archived` (NOTE-23) and `categories` are **from the caller's point of view**. `trashedAt` is when the owner moved the note to the trash (NOTE-22), `null` otherwise. `shared` is true when the note has other members or active links. `updatedBy` is `null` when the last edit came through a share link.
 
 ### NoteSummary object (lists)
 
@@ -81,7 +83,7 @@ Base path: **`/api/v1`**. JSON everywhere. In development (`NODE_ENV=development
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET 🌐 | `/api/health` | `{ "status": "ok", "name": "Self-Notes", "version": "0.1.0", "registration": true }`. Used by the Docker healthcheck, the server URL check on the login page (`name` must be `Self-Notes`; `registration: false` hides sign-up, AUTH-1) and Settings → About. |
+| GET 🌐 | `/api/health` | `{ "status": "ok", "name": "Self-Notes", "version": "0.1.0", "registration": true, "trashRetentionDays": 7 }`. Used by the Docker healthcheck, the server URL check on the login page (`name` must be `Self-Notes`; `registration: false` hides sign-up, AUTH-1), Settings → About and the Trash page (`trashRetentionDays`, NOTE-22). |
 
 ### Auth
 
@@ -106,12 +108,15 @@ Base path: **`/api/v1`**. JSON everywhere. In development (`NODE_ENV=development
 
 | Method | Path | Min. role | Body / query | Response |
 |--------|------|-----------|--------------|----------|
-| GET | `/notes` | | `?scope=mine\|shared\|all` (default `mine`), `q`, `category` (id, repeatable, matches any), `type`, `sort=favorites\|updated\|title` (default `favorites`), `cursor`, `limit` (default 50, ≤ 100) | `{ items: NoteSummary[], nextCursor }`. `favorites`: pinned first, then `updatedAt` desc. `updated`: `updatedAt` desc. `title`: A to Z with an ICU collation (accents and case ignored), untitled last (NOTE-9). |
+| GET | `/notes` | | `?scope=mine\|shared\|all` (default `mine`), `view=notes\|archive\|trash` (default `notes`: live notes the caller has not archived; `archive`: the ones they archived, NOTE-23; `trash`: their own notes in the trash, any scope, most recently deleted first, NOTE-22), `q`, `category` (id, repeatable, matches any), `type`, `sort=favorites\|updated\|title` (default `favorites`), `cursor`, `limit` (default 50, ≤ 100) | `{ items: NoteSummary[], nextCursor }`. `favorites`: pinned first, then `updatedAt` desc. `updated`: `updatedAt` desc. `title`: A to Z with an ICU collation (accents and case ignored), untitled last (NOTE-9). |
 | POST | `/notes` | | `{ title?, type, content?, categoryIds?, pinned? }` | `201 Note` (the caller is the owner) |
-| GET | `/notes/{id}` | viewer | | `Note` |
+| GET | `/notes/{id}` | viewer | `?trashed=true` for a note of the caller's trash (owner) | `Note`. A note in the trash is `404` without `trashed=true`, and for everyone but its owner. |
 | PATCH | `/notes/{id}` | editor | `{ version, title?, type?, content? }` | `Note` with `version + 1`, or `409` |
 | POST | `/notes/{id}/items/toggle` | editor | `{ index, text, checked }` | `Note`. `index` is the item's position among task items, and `text` is its text when the client read it. The server finds the item (same index and text, or else the only item with that text), so no `version` is needed. Returns `409 ITEM_NOT_FOUND` if the item is gone. Used by the app and the Note widget. |
-| DELETE | `/notes/{id}` | owner | | `204`. Removes the note for everyone and invalidates its links. |
+| DELETE | `/notes/{id}` | owner | `?permanent=true` | `204`. Moves the note to the trash (NOTE-22): for members and links it is gone (`404`) until it is restored. With `permanent=true`, deletes it for good at once, from the trash or not. |
+| POST | `/notes/{id}/restore` | owner | | `Note`. Takes the note out of the trash. `404` if it is not in the trash. |
+| DELETE | `/notes/trash` | | | `{ deleted }`. Deletes for good every note of the caller's trash. |
+| PUT | `/notes/{id}/archived` | viewer | `{ archived }` | `204` (per user, NOTE-23). |
 | PUT | `/notes/{id}/pinned` | viewer | `{ pinned }` | `204` (per user). Shown as **Favorites** in the app (NOTE-11). |
 | PUT | `/notes/{id}/categories` | viewer | `{ categoryIds: [] }` | `204`. Replaces the caller's own categories on this note. |
 
@@ -173,3 +178,5 @@ An unknown, revoked or expired token returns `404 NOT_FOUND`. The response never
 **Guessing share links.** Tokens have 256 random bits. On top of that, an IP that asks `/shared/*` for `SHARE_LINK_MAX_FAILURES` unknown tokens (default 10) within `SHARE_LINK_BLOCK` (default 15 min) gets `429 TOO_MANY_ATTEMPTS` on every `/shared/*` request, valid links included, for `SHARE_LINK_BLOCK`. This protection stays on when `RATE_LIMIT=false`.
 
 The client IP comes from the reverse proxy (`TRUST_PROXY`, see [deployment.md](deployment.md)).
+
+Notes in the trash (NOTE-22) are deleted for good by the server after `TRASH_RETENTION_DAYS` days (checked at startup, then every hour). While a note is in the trash, every other note endpoint, the sharing endpoints and `/shared/{token}` answer `404`.

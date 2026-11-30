@@ -1,15 +1,24 @@
-import { type FormEvent, useEffect, useState } from 'react';
-import { forgetSession } from '../../api/session';
-import { Icon } from '../../components/Icon';
-import { Button } from '../../components/ui';
-import { platform } from '../../platform';
-import { type ServerCheck, checkServer, displayHost, normalizeServerUrl } from './server';
+import { type FormEvent, useEffect, useState } from "react";
+import { forgetSession } from "../../api/session";
+import { Icon } from "../../components/Icon";
+import { Button } from "../../components/ui";
+import { platform } from "../../platform";
+import {
+  type ServerCheck,
+  checkServer,
+  displayHost,
+  normalizeServerUrl,
+} from "./server";
 
 /**
  * AUTH-6: shows the backend URL on the login/register pages and lets the user change it.
  * `onCheck` receives each successful check (the page hides sign-up when the server closed it).
  */
-export function ServerField({ onCheck }: { onCheck?: (check: ServerCheck | null) => void }) {
+export function ServerField({
+  onCheck,
+}: {
+  onCheck?: (check: ServerCheck | null) => void;
+}) {
   const [server, setServer] = useState(() => platform.getServerUrl());
   const [status, setStatus] = useState<ServerCheck | null>(null);
   // An APK built without DEFAULT_SERVER_URL starts with no server (AUTH-7): ask for one right away.
@@ -33,7 +42,7 @@ export function ServerField({ onCheck }: { onCheck?: (check: ServerCheck | null)
     e.preventDefault();
     const url = normalizeServerUrl(input);
     if (!url) {
-      setError('Enter an address such as notes.example.com');
+      setError("Enter an address such as notes.example.com");
       return;
     }
     setChecking(true);
@@ -88,7 +97,11 @@ export function ServerField({ onCheck }: { onCheck?: (check: ServerCheck | null)
             </button>
           )}
           {server && (
-            <button type="button" className="link-btn" onClick={() => setEditing(false)}>
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => setEditing(false)}
+            >
               Cancel
             </button>
           )}
@@ -102,8 +115,14 @@ export function ServerField({ onCheck }: { onCheck?: (check: ServerCheck | null)
       <Icon name="server" size={18} />
       <div className="server-info">
         <span className="server-host">{displayHost(server)}</span>
-        <span className={`server-status ${status?.ok === false ? 'is-bad' : ''}`}>
-          {status === null ? 'Checking…' : status.ok ? `Self-Notes ${status.version}` : 'Unreachable'}
+        <span
+          className={`server-status ${status?.ok === false ? "is-bad" : ""}`}
+        >
+          {status === null
+            ? "Checking…"
+            : status.ok
+              ? `Self-Notes ${status.version}`
+              : "Unreachable"}
         </span>
       </div>
       <button

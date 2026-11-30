@@ -53,6 +53,7 @@ erDiagram
         text title_key
         text content_key
         boolean locked
+        timestamp trashed_at
         int version
         uuid updated_by FK
         timestamp created_at
@@ -63,6 +64,7 @@ erDiagram
         uuid user_id PK
         note_role role
         boolean pinned
+        boolean archived
         timestamp created_at
     }
     categories {
@@ -175,6 +177,7 @@ One row per refresh token. A login creates a new **family**, and each refresh ad
 | `locked` | boolean, default `false` | NOTE-17: `content` is then an encrypted envelope (above) and nothing is derived from it (no preview, progress or search). |
 | `content` | text, default `''` | Markdown (GFM). Max 1 MB, checked by the API. |
 | `title_key`, `content_key` | text | [Folded keys](#folded-keys), written by the API only |
+| `trashed_at` | timestamp, nullable, indexed | NOTE-22: when the owner moved the note to the trash; NULL for live notes. The server deletes the note when it is older than `TRASH_RETENTION_DAYS`. |
 | `version` | int, default 1 | Increased on every content update, used for 409 conflict detection (NOTE-13) |
 | `updated_by` | uuid FK → users, nullable, `ON DELETE SET NULL` | NULL when the last edit came through a share link |
 | `created_at`, `updated_at` | timestamp | |
@@ -189,6 +192,7 @@ Who can access a note, with which role, plus per-user state for that note.
 | `user_id` | uuid FK → users, cascade | PK part 2 |
 | `role` | `note_role` | |
 | `pinned` | boolean, default false | Per user (NOTE-11) |
+| `archived` | boolean, default false | Per user (NOTE-23) |
 | `created_at` | timestamp | |
 
 Constraints:

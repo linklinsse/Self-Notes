@@ -20,7 +20,7 @@ export function fitChecklist<T extends CardItem>(
     // Keep a line for "+N more" while items remain after this one.
     const room = left - (total > i + 1 ? 1 : 0);
     if (room < 1) break;
-    const need = Math.min(item.text.split('\n').length, MAX_ITEM_LINES);
+    const need = Math.min(item.text.split("\n").length, MAX_ITEM_LINES);
     const lines = Math.min(need, room);
     shown.push({ item, lines });
     left -= lines;

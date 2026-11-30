@@ -2,11 +2,11 @@
  * Everything that differs between the web app and the Android app goes through this module
  * (docs/architecture.md §6). The rest of the front never imports web.ts or native.ts directly.
  */
-import { Capacitor } from '@capacitor/core';
-import { nativePlatform } from './native';
-import { webPlatform } from './web';
+import { Capacitor } from "@capacitor/core";
+import { nativePlatform } from "./native";
+import { webPlatform } from "./web";
 
-export type TokenTransport = 'cookie' | 'body';
+export type TokenTransport = "cookie" | "body";
 
 export interface AccessToken {
   accessToken: string;
@@ -52,7 +52,7 @@ export interface ThemeColors {
 }
 
 export interface Platform {
-  kind: 'web' | 'android';
+  kind: "web" | "android";
   /** Loads what is kept outside the WebView. Called once, before the first render. */
   init(): Promise<void>;
   /** Base URL of the API server, without trailing slash. Empty when none is set yet (AUTH-6, AUTH-7). */
@@ -70,4 +70,6 @@ export interface Platform {
   onDeepLink(open: (path: string) => void): void;
 }
 
-export const platform: Platform = Capacitor.isNativePlatform() ? nativePlatform : webPlatform;
+export const platform: Platform = Capacitor.isNativePlatform()
+  ? nativePlatform
+  : webPlatform;

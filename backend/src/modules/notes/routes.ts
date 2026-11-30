@@ -4,6 +4,7 @@ import { authOf } from '../../plugins/auth.js';
 import { mayChangeLock, requireMemberRole } from './access.js';
 import {
   CreateNoteSchema,
+  DeleteQuerySchema,
   IdParamsSchema,
   ListQuerySchema,
   NoteListSchema,
@@ -15,9 +16,12 @@ import {
   applyNoteUpdate,
   applyToggleItem,
   createNote,
+  emptyTrash,
   getNote,
   listNotes,
+  restoreNote,
   setNoteCategories,
+  trashNote,
   versionConflict,
 } from './service.js';
 
@@ -47,8 +51,17 @@ export const noteRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.get(
     '/notes/:id',
-    { schema: { tags, summary: 'Get a note', params: IdParamsSchema, response: { 200: NoteSchema } } },
-    async (request) => getNote(prisma, request.params.id, authOf(request).userId),
+    {
+      schema: {
+        tags,
+        summary: 'Get a note. With trashed=true, a note of the caller\'s trash (NOTE-22).',
+        params: IdParamsSchema,
+        querystring: z.object({ trashed: z.enum(['true', 'false']).default('false') }),
+        response: { 200: NoteSchema },
+      },
+    },
+    async (request) =>
+      getNote(prisma, request.params.id, authOf(request).userId, request.query.trashed === 'true' ? 'only' : 'live'),
   );
 
   app.patch(
@@ -92,12 +105,78 @@ export const noteRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   );
 
+  // A static path: the router prefers it to /notes/:id.
+  app.delete(
+    '/notes/trash',
+    {
+      schema: {
+        tags,
+        summary: "Empty the caller's trash: its notes are deleted for good (NOTE-22)",
+        response: { 200: z.object({ deleted: z.number().int() }) },
+      },
+    },
+    async (request) => ({ deleted: await emptyTrash(prisma, authOf(request).userId) }),
+  );
+
   app.delete(
     '/notes/:id',
-    { schema: { tags, summary: 'Delete a note for everyone (owner)', params: IdParamsSchema } },
+    {
+      schema: {
+        tags,
+        summary:
+          'Move a note to the trash, for everyone (owner, NOTE-22). With permanent=true, delete it for good at once, from the trash or not.',
+        params: IdParamsSchema,
+        querystring: DeleteQuerySchema,
+      },
+    },
     async (request, reply) => {
-      await requireMemberRole(prisma, request.params.id, authOf(request).userId, 'owner');
-      await prisma.note.delete({ where: { id: request.params.id } });
+      const noteId = request.params.id;
+      if (request.query.permanent) {
+        await requireMemberRole(prisma, noteId, authOf(request).userId, 'owner', 'any');
+        await prisma.note.delete({ where: { id: noteId } });
+      } else {
+        await requireMemberRole(prisma, noteId, authOf(request).userId, 'owner');
+        await trashNote(prisma, noteId);
+      }
+      return reply.status(204).send();
+    },
+  );
+
+  app.post(
+    '/notes/:id/restore',
+    {
+      schema: {
+        tags,
+        summary: 'Take a note out of the trash (owner, NOTE-22)',
+        params: IdParamsSchema,
+        response: { 200: NoteSchema },
+      },
+    },
+    async (request) => {
+      const { userId } = authOf(request);
+      await requireMemberRole(prisma, request.params.id, userId, 'owner', 'only');
+      await restoreNote(prisma, request.params.id);
+      return getNote(prisma, request.params.id, userId);
+    },
+  );
+
+  app.put(
+    '/notes/:id/archived',
+    {
+      schema: {
+        tags,
+        summary: 'Archive or unarchive, for the caller only (NOTE-23)',
+        params: IdParamsSchema,
+        body: z.object({ archived: z.boolean() }),
+      },
+    },
+    async (request, reply) => {
+      const { userId } = authOf(request);
+      await requireMemberRole(prisma, request.params.id, userId, 'viewer');
+      await prisma.noteMember.update({
+        where: { noteId_userId: { noteId: request.params.id, userId } },
+        data: { archived: request.body.archived },
+      });
       return reply.status(204).send();
     },
   );

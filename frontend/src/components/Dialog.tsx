@@ -1,5 +1,5 @@
-import { type ReactNode, useEffect, useRef } from 'react';
-import { IconButton } from './ui';
+import { type ReactNode, useEffect, useRef } from "react";
+import { IconButton } from "./ui";
 
 /** Modal dialog built on the native <dialog> element (focus trap, Escape, top layer). */
 export function Dialog({
@@ -29,7 +29,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={`dialog ${wide ? 'dialog-wide' : ''}`}
+      className={`dialog ${wide ? "dialog-wide" : ""}`}
       onClose={onClose}
       onCancel={(e) => {
         e.preventDefault();
@@ -58,7 +58,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
-  cancelLabel = 'Cancel',
+  cancelLabel = "Cancel",
   danger,
   busy,
   onConfirm,
@@ -86,7 +86,7 @@ export function ConfirmDialog({
           </button>
           <button
             type="button"
-            className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`}
+            className={`btn ${danger ? "btn-danger" : "btn-primary"}`}
             onClick={onConfirm}
             disabled={busy}
           >

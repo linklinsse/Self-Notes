@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 const ICONS: Record<string, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
@@ -23,8 +23,15 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   /** Favorites (NOTE-11). */
-  star: <path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.8l-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z" />,
-  starFilled: <path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.8l-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z" fill="currentColor" />,
+  star: (
+    <path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.8l-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z" />
+  ),
+  starFilled: (
+    <path
+      d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.8l-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"
+      fill="currentColor"
+    />
+  ),
   users: (
     <>
       <circle cx="9" cy="8" r="3.5" />
@@ -34,6 +41,8 @@ const ICONS: Record<string, ReactNode> = {
   link: (
     <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
   ),
+  archive: <path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4" />,
+  restore: <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" />,
   trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
   sliders: (
     <>
@@ -53,7 +62,9 @@ const ICONS: Record<string, ReactNode> = {
       <circle cx="12" cy="19" r="1.5" fill="currentColor" />
     </>
   ),
-  checklist: <path d="M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17" />,
+  checklist: (
+    <path d="M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17" />
+  ),
   text: <path d="M4 6h16M4 12h10M4 18h14" />,
   /** NOTE-21: notes per row. */
   grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
@@ -80,7 +91,9 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4" />
     </>
   ),
-  logout: <path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3m7 13 5-5-5-5m5 5H9" />,
+  logout: (
+    <path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3m7 13 5-5-5-5m5 5H9" />
+  ),
   tag: (
     <>
       <path d="M20 13.5 13.5 20 3 9.5V3h6.5z" />
@@ -88,7 +101,9 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   refresh: <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />,
-  alert: <path d="M12 9v4m0 4h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />,
+  alert: (
+    <path d="M12 9v4m0 4h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+  ),
   server: (
     <>
       <rect x="3" y="4" width="18" height="7" rx="2" />
@@ -97,12 +112,22 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   chevron: <path d="m6 9 6 6 6-6" />,
-  cloudOff: <path d="m3 3 18 18M8 6.3A6 6 0 0 1 17.7 10H18a4 4 0 0 1 2.6 7M17 19H7a5 5 0 0 1-1.9-9.6" />,
+  cloudOff: (
+    <path d="m3 3 18 18M8 6.3A6 6 0 0 1 17.7 10H18a4 4 0 0 1 2.6 7M17 19H7a5 5 0 0 1-1.9-9.6" />
+  ),
 };
 
 export type IconName = keyof typeof ICONS;
 
-export function Icon({ name, size = 20, label }: { name: IconName; size?: number; label?: string }) {
+export function Icon({
+  name,
+  size = 20,
+  label,
+}: {
+  name: IconName;
+  size?: number;
+  label?: string;
+}) {
   return (
     <svg
       className="icon"
@@ -114,7 +139,7 @@ export function Icon({ name, size = 20, label }: { name: IconName; size?: number
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      role={label ? 'img' : undefined}
+      role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
