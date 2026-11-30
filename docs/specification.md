@@ -24,6 +24,7 @@ This document defines **what** Self-Notes does. Requirement IDs (`NOTE-3`, `SHAR
 | AUTH-5 | A user can change their username (if it is free), password and theme. Changing the password revokes all their other sessions. |
 | AUTH-6 | The **login and register pages show the server (backend) URL and let the user change it**, on web and on Android. A new URL is checked with `GET /api/health` before it is saved. The page then shows "Self-Notes vX.Y.Z" or a clear error (unreachable, not a Self-Notes server, CORS refused). |
 | AUTH-7 | Default server URL: on web, the origin that served the app; on Android, the build's `DEFAULT_SERVER_URL` (empty if none). The chosen URL is stored on the device. Switching servers signs the user out of the previous one. Settings → About shows the current server. |
+| AUTH-8 | **Forgotten password.** Self-Notes sends no email: the server's administrator gives an account a new random password with a command on the server (`reset-password <username>`, [deployment.md](deployment.md#forgotten-password)), which also signs out all its sessions (Android widgets included). The login page explains this under **Forgot your password?**, with the command filled with the username typed. Notes locked with their own password (NOTE-17) stay locked. |
 
 ## 3. Notes
 

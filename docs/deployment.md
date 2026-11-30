@@ -117,6 +117,16 @@ git pull                      # or check out the tag vX.Y.Z
 docker compose up -d --build  # migrations run automatically when the backend starts
 ```
 
+## Forgotten password
+
+Self-Notes sends no email (AUTH-8). To give an account a new password, run on the server, from the folder of `docker-compose.yml`:
+
+```bash
+docker compose exec -u node backend node dist/scripts/reset-password.js <username>
+```
+
+It prints a new random password (16 characters) and signs out all the account's sessions, Android widgets included. Give it to the person privately; they change it in **Settings → Password**. Without a username, the command lists the accounts. `-u node` runs it as the user that owns the database files. Notes locked with their own password (NOTE-17) cannot be opened this way: only that password opens them.
+
 ## Backups
 
 Everything is in one SQLite file, `DB_DIR/prod.db` (default `./db/prod.db`). Never copy `prod.db` alone while the API runs: recent changes may still be in `prod.db-wal`. Either:
