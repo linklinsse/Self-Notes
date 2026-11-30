@@ -208,6 +208,19 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
     }
   }
 
+  /** NOTE-26: saves what is on screen, then opens a copy owned by the user. */
+  async function duplicate() {
+    try {
+      await ctrl.save();
+      const copy = await notesApi.duplicate(note.id);
+      store(copy);
+      navigate(`/notes/${copy.id}`);
+      toast('Copy made');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  }
+
   /** NOTE-22: to the trash, with a way back. */
   async function moveToTrash() {
     try {
@@ -319,6 +332,15 @@ function MemberNoteContent({ note, content, lock }: { note: Note; content: strin
                     </MenuItem>
                   </>
                 )}
+                <MenuItem
+                  icon={<Icon name="copy" />}
+                  onClick={() => {
+                    close();
+                    void duplicate();
+                  }}
+                >
+                  Make a copy
+                </MenuItem>
                 {!note.locked && (
                   <MenuItem
                     icon={<Icon name="history" />}

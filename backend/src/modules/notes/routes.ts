@@ -21,6 +21,7 @@ import {
   applyNoteUpdate,
   applyToggleItem,
   createNote,
+  duplicateNote,
   emptyTrash,
   getNote,
   listNotes,
@@ -164,6 +165,20 @@ export const noteRoutes: FastifyPluginAsyncZod = async (app) => {
       await restoreNote(prisma, request.params.id);
       return getNote(prisma, request.params.id, userId);
     },
+  );
+
+  app.post(
+    '/notes/:id/duplicate',
+    {
+      schema: {
+        tags,
+        summary: 'Make a copy of a note you can read, owned by you (NOTE-26)',
+        params: IdParamsSchema,
+        response: { 201: NoteSchema },
+      },
+    },
+    async (request, reply) =>
+      reply.status(201).send(await duplicateNote(prisma, request.params.id, authOf(request).userId)),
   );
 
   app.get(

@@ -60,6 +60,8 @@ export const notesApi = {
   emptyTrash: (): Promise<{ deleted: number }> => unwrap(api.DELETE('/api/v1/notes/trash')),
   setArchived: (noteId: string, archived: boolean) =>
     unwrap(api.PUT('/api/v1/notes/{id}/archived', { ...id(noteId), body: { archived } })),
+  /** NOTE-26 */
+  duplicate: (noteId: string): Promise<Note> => unwrap(api.POST('/api/v1/notes/{id}/duplicate', id(noteId))),
   /** NOTE-24: history. */
   revisions: (noteId: string): Promise<RevisionSummary[]> =>
     unwrap(api.GET('/api/v1/notes/{id}/revisions', id(noteId))),

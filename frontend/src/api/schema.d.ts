@@ -973,6 +973,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notes/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make a copy of a note you can read, owned by you (NOTE-26) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            type: "text" | "list";
+                            /** @description NOTE-17: the content is encrypted with a password (title stays readable) */
+                            locked: boolean;
+                            version: number;
+                            /**
+                             * @description Caller's role on the note
+                             * @enum {string}
+                             */
+                            role: "owner" | "editor" | "viewer";
+                            /** @description Pinned by the caller */
+                            pinned: boolean;
+                            /** @description NOTE-23: archived by the caller */
+                            archived: boolean;
+                            /** @description NOTE-22: when the owner moved the note to the trash; null for live notes */
+                            trashedAt: string | null;
+                            /** @description The caller's own categories on this note */
+                            categories: {
+                                id: string;
+                                name: string;
+                                color: string;
+                            }[];
+                            owner: {
+                                id: string;
+                                username: string;
+                            };
+                            /** @description Has other members or active share links */
+                            shared: boolean;
+                            createdAt: string;
+                            updatedAt: string;
+                            /** @description null when the last edit came through a share link */
+                            updatedBy: {
+                                id: string;
+                                username: string;
+                            } | null;
+                            content: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes/{id}/revisions": {
         parameters: {
             query?: never;

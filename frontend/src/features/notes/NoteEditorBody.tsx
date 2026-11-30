@@ -63,6 +63,8 @@ export function NoteEditorBody({
   head?: ReactNode;
 }) {
   const compact = useScrolled(24);
+  // NOTE-27: the Markdown toolbar is drawn in the sticky head, so it stays at hand while typing.
+  const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
   const progress = state.type === 'list' ? taskProgress(state.content) : null;
   return (
     <article className="editor">
@@ -98,6 +100,7 @@ export function NoteEditorBody({
         />
         {head}
         {progress && <Progress checked={progress.checked} total={progress.total} className="checklist-progress" />}
+        <div ref={setToolbarHost} className="note-head-tools" />
       </header>
 
       {state.type === 'list' ? (
@@ -109,6 +112,7 @@ export function NoteEditorBody({
         />
       ) : (
         <TextEditor
+          toolbarHost={toolbarHost}
           content={state.content}
           readOnly={readOnly}
           onChange={(content) => ctrl.edit({ content })}
