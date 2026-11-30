@@ -47,9 +47,6 @@ jobs:
       - name: Validate docker-compose.yml
         run: docker compose --env-file .env.example config --quiet
 
-      - name: Validate docker-compose.override.example.yml
-        run: docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.override.example.yml config --quiet
-
       - name: Detect modules
         id: detect
         run: |

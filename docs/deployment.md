@@ -7,9 +7,7 @@ The whole server side runs from [`docker-compose.yml`](../docker-compose.yml):
 | `backend` | built from `backend/Dockerfile` | REST API on `:3000`, with the SQLite database in `/app/db` (the host folder `DB_DIR`, default `./db`). Runs migrations at startup. | `API_PORT` → 3000 (default `127.0.0.1:9191`, host only) |
 | `web` | built from `frontend/Dockerfile` | nginx: serves the front and proxies `/api/*` to `backend` | `APP_PORT` → 80 (default `9292`) |
 
-Startup order is enforced by a healthcheck: `backend` healthy (`/api/health`) → `web`. `web` has its own healthcheck (nginx answers on `/`).
-
-Both services carry the label `autoheal: "true"`: an [autoheal](https://github.com/willfarrell/docker-autoheal) container running on the host restarts the containers Docker reports as unhealthy. Without autoheal, the label does nothing; Docker itself only restarts containers that exit (`restart: unless-stopped`).
+Startup order is enforced by a healthcheck: `backend` healthy (`/api/health`) → `web`.
 
 Compose v2 is required (`docker compose`, from Docker's `docker-compose-plugin` package). The old Python `docker-compose` 1.x cannot read this file.
 
@@ -109,20 +107,7 @@ notes.example.com {
 }
 ```
 
-If the proxy runs as another container, attach it to the compose network and remove the `ports:` mappings (in `docker-compose.override.yml`, below: `ports: !reset []`).
-
-## Your own changes (`docker-compose.override.yml`)
-
-Do not edit `docker-compose.yml`: the next `git pull` would conflict with your changes. Values (ports, folders, secrets) go in `.env`. Anything else (container names, `restart`, networks, labels, extra services) goes in `docker-compose.override.yml`, which git ignores and `docker compose` reads automatically on top of `docker-compose.yml`:
-
-```bash
-cp docker-compose.override.example.yml docker-compose.override.yml
-# keep only what you change
-docker compose config        # the merged result
-docker compose up -d
-```
-
-Lists are merged, not replaced: to remove an entry of `docker-compose.yml` (for example the `ports:` of `web`), write `ports: !reset []` (Docker Compose 2.24 or newer). If you already edited `docker-compose.yml`, move your changes into the override, then `git checkout docker-compose.yml`.
+If the proxy runs as another container, attach it to the compose network and remove the `ports:` mappings.
 
 ## Upgrades
 
@@ -130,8 +115,6 @@ Lists are merged, not replaced: to remove an entry of `docker-compose.yml` (for 
 git pull                      # or check out the tag vX.Y.Z
 docker compose up -d --build  # migrations run automatically when the backend starts
 ```
-
-`.env`, `docker-compose.override.yml` and the database folder are not tracked by git: an upgrade keeps them.
 
 ## Backups
 
