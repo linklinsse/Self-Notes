@@ -6,6 +6,11 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
+### Added
+- **History** (NOTE-24): a note keeps its earlier states, the newest 50: the state an edit replaces is kept when someone else made it, or once every 10 minutes while the same person keeps editing. **History**, in the note menu, lists them with their date and author and opens one read-only; owners and editors restore it as the note's new version (the state it replaces joins the history). Locked notes have no history, and locking a note deletes it. API: `GET /notes/{id}/revisions`, `GET /notes/{id}/revisions/{revisionId}`, `POST /notes/{id}/revisions/{revisionId}/restore`.
+
 ## [0.6.0] - 2026-12-01
 
 ### Added

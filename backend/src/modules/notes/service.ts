@@ -5,6 +5,7 @@ import { isEncryptedContent } from '../../lib/encrypted-content.js';
 import { contentKey, searchKey, titleKey } from '../../lib/fold.js';
 import { checklistPreview, plainPreview, taskProgress, textToList, toggleTaskItem } from '../../lib/tasklist.js';
 import { type TrashAccess, activeLinkWhere, trashAllows } from './access.js';
+import { PRIOR_SELECT, forgetRevisions, recordRevision } from './revisions.js';
 import type {
   CreateNoteInput,
   ListQuery,
@@ -200,12 +201,9 @@ export async function applyNoteUpdate(
   noteId: string,
   actorUserId: string | null,
   input: UpdateNoteInput,
-  options: { mayChangeLock: boolean },
+  options: { mayChangeLock: boolean; forceRevision?: boolean },
 ): Promise<boolean> {
-  const current = await db.note.findUnique({
-    where: { id: noteId },
-    select: { type: true, content: true, locked: true },
-  });
+  const current = await db.note.findUnique({ where: { id: noteId }, select: PRIOR_SELECT });
   if (!current) throw notFound('Note not found.');
   const locked = input.locked ?? current.locked;
   if (input.locked !== undefined && input.locked !== current.locked) {
@@ -238,7 +236,14 @@ export async function applyNoteUpdate(
       updatedAt: new Date(),
     },
   });
-  return result.count === 1;
+  if (result.count !== 1) return false;
+  // NOTE-24: keep the state this update replaced (`current` is it: its version matched). A note
+  // being locked loses its history instead: the revisions hold readable content (NOTE-17).
+  if (input.locked === true && !current.locked) await forgetRevisions(db, noteId);
+  else if (current.version === input.version) {
+    await recordRevision(db, current, actorUserId, { force: options.forceRevision ?? false });
+  }
+  return true;
 }
 
 /** NOTE-17: a locked note only ever stores an encrypted envelope. */
@@ -259,7 +264,7 @@ export async function applyToggleItem(
   input: ToggleItemInput,
 ): Promise<void> {
   for (let attempt = 0; attempt < 5; attempt++) {
-    const note = await db.note.findUnique({ where: { id: noteId }, select: { content: true, version: true, locked: true } });
+    const note = await db.note.findUnique({ where: { id: noteId }, select: PRIOR_SELECT });
     if (!note) throw notFound('Note not found.');
     if (note.locked) {
       throw new AppError(409, 'NOTE_LOCKED', 'This note is encrypted: the app saves its checkboxes with the content.');
@@ -277,7 +282,10 @@ export async function applyToggleItem(
         updatedAt: new Date(),
       },
     });
-    if (result.count === 1) return;
+    if (result.count === 1) {
+      await recordRevision(db, note, actorUserId); // NOTE-24
+      return;
+    }
   }
   throw new AppError(409, 'NOTE_VERSION_CONFLICT', 'The note is being edited, try again.');
 }

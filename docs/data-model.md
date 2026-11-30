@@ -23,6 +23,7 @@ erDiagram
     categories ||--o{ note_categories : tags
     notes ||--o{ share_links : "shared by"
     users ||--o{ share_links : creates
+    notes ||--o{ note_revisions : "earlier states"
 
     users {
         uuid id PK
@@ -81,6 +82,17 @@ erDiagram
         uuid note_id PK
         uuid category_id PK
     }
+    note_revisions {
+        uuid id PK
+        uuid note_id FK
+        int version
+        text title
+        note_type type
+        text content
+        uuid edited_by FK
+        timestamp edited_at
+        timestamp created_at
+    }
     share_links {
         uuid id PK
         uuid note_id FK
@@ -96,7 +108,7 @@ erDiagram
 
 ## Enums
 
-Stored as text and checked by CHECK constraints (`notes_type`, `note_members_role`, `share_links_role_not_owner`).
+Stored as text and checked by CHECK constraints (`notes_type`, `note_revisions_type`, `note_members_role`, `share_links_role_not_owner`).
 
 | Enum | Values |
 |------|--------|
@@ -198,6 +210,20 @@ Who can access a note, with which role, plus per-user state for that note.
 Constraints:
 - **Exactly one owner per note**: a partial unique index `note_members_one_owner`, `UNIQUE (note_id) WHERE role = 'owner'`. Prisma cannot express this, so it is written in raw SQL in the migration. The note and its owner row are always created in the same transaction.
 - Index on `(user_id, role)` for the **My notes** and **Shared with me** lists.
+
+### `note_revisions`
+
+NOTE-24: earlier states of a note. Before a change, the API keeps the state it replaces when someone else made it (`notes.updated_by` differs from the editor) or when the note's last revision is more than 10 minutes old; a restore always keeps it. The newest 50 rows are kept per note. Locked notes have none: locking a note deletes its rows (they hold readable content, NOTE-17).
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | uuid PK | |
+| `note_id` | uuid FK → notes, cascade | |
+| `version` | int | The note's version in this state |
+| `title`, `type`, `content` | | The note's title, type and content in this state |
+| `edited_by` | uuid FK → users, nullable, `ON DELETE SET NULL` | Who made this state (`notes.updated_by` then); NULL through a share link |
+| `edited_at` | timestamp | When (`notes.updated_at` then) |
+| `created_at` | timestamp | When it was kept. Index on `(note_id, created_at)`. |
 
 ### `categories`
 

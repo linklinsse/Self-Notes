@@ -2,7 +2,8 @@
 //
 // Some database objects cannot be expressed in Prisma and live only in the SQL migrations:
 //   - note_members_one_owner (partial unique index: exactly one owner per note)
-//   - CHECK constraints      (username format, category color format, share link role)
+//   - CHECK constraints      (username format, category color format, share link role, note and
+//                              revision type)
 // To change a table, SQLite migrations rebuild it ("RedefineTables"), which loses them: when
 // generating a migration with `prisma migrate dev --create-only`, add them back to the rebuilt
 // table before applying it.
@@ -43,7 +44,8 @@ model User {
   memberships  NoteMember[]
   categories   Category[]
   shareLinks   ShareLink[]
-  updatedNotes Note[]       @relation("NoteUpdatedBy")
+  updatedNotes Note[]         @relation("NoteUpdatedBy")
+  revisions    NoteRevision[]
 
   @@map("users")
 }
@@ -93,6 +95,7 @@ model Note {
   members    NoteMember[]
   categories NoteCategory[]
   shareLinks ShareLink[]
+  revisions  NoteRevision[]
 
   @@index([trashedAt])
   @@map("notes")
@@ -161,4 +164,26 @@ model ShareLink {
 
   @@index([noteId])
   @@map("share_links")
+}
+
+/// NOTE-24: earlier states of a note (title, type, content), kept to look back and restore.
+/// Never kept for locked notes: locking deletes them (they would hold readable content).
+model NoteRevision {
+  id         String   @id @default(uuid())
+  noteId     String   @map("note_id")
+  /// The note's version this state had.
+  version    Int
+  title      String
+  type       NoteType
+  content    String
+  /// Who made this state, and when (the note's updated_by / updated_at at that time).
+  editedById String?  @map("edited_by")
+  editedAt   DateTime @map("edited_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  note     Note  @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  editedBy User? @relation(fields: [editedById], references: [id], onDelete: SetNull)
+
+  @@index([noteId, createdAt])
+  @@map("note_revisions")
 }

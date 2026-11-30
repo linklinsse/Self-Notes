@@ -21,6 +21,8 @@ export type Member = Json<paths['/api/v1/notes/{id}/members']['get']['responses'
 export type ShareLink = Json<paths['/api/v1/notes/{id}/links']['get']['responses'][200]>[number];
 export type ShareRole = ShareLink['role'];
 export type SharedNote = Json<paths['/api/v1/shared/{token}']['get']['responses'][200]>;
+export type RevisionSummary = Json<paths['/api/v1/notes/{id}/revisions']['get']['responses'][200]>[number];
+export type Revision = Json<paths['/api/v1/notes/{id}/revisions/{revisionId}']['get']['responses'][200]>;
 export type Health = Json<paths['/api/health']['get']['responses'][200]>;
 
 /** The fields an editor works on, common to member notes and share-link notes. */

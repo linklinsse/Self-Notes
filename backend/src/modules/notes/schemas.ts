@@ -110,6 +110,25 @@ export const ToggleItemSchema = z.object({
   checked: z.boolean(),
 });
 
+/** NOTE-24: an earlier state of a note. */
+const revisionFields = {
+  id: z.string(),
+  version: z.number().int().describe('The version the note had then'),
+  title: z.string(),
+  type: NoteTypeSchema,
+  editedAt: z.string().describe('When this state was saved'),
+  editedBy: UserRefSchema.nullable().describe('Who saved it; null through a share link'),
+};
+export const RevisionSummarySchema = z.object({
+  ...revisionFields,
+  preview: z.string().describe('Plain text, at most 200 characters'),
+});
+export const RevisionSchema = z.object({ ...revisionFields, content: z.string() });
+export const RevisionParamsSchema = z.object({ id: z.uuid(), revisionId: z.uuid() });
+export const RestoreRevisionSchema = z.object({
+  version: z.number().int().min(1).describe('The note version the restore is based on (409 if outdated)'),
+});
+
 export type ListQuery = z.infer<typeof ListQuerySchema>;
 export type CreateNoteInput = z.infer<typeof CreateNoteSchema>;
 export type UpdateNoteInput = z.infer<typeof UpdateNoteSchema>;

@@ -973,6 +973,199 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notes/{id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History: earlier states of the note, newest first (NOTE-24) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @description The version the note had then */
+                            version: number;
+                            title: string;
+                            /** @enum {string} */
+                            type: "text" | "list";
+                            /** @description When this state was saved */
+                            editedAt: string;
+                            /** @description Who saved it; null through a share link */
+                            editedBy: {
+                                id: string;
+                                username: string;
+                            } | null;
+                            /** @description Plain text, at most 200 characters */
+                            preview: string;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{id}/revisions/{revisionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One earlier state of the note, with its content (NOTE-24) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    revisionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @description The version the note had then */
+                            version: number;
+                            title: string;
+                            /** @enum {string} */
+                            type: "text" | "list";
+                            /** @description When this state was saved */
+                            editedAt: string;
+                            /** @description Who saved it; null through a share link */
+                            editedBy: {
+                                id: string;
+                                username: string;
+                            } | null;
+                            content: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{id}/revisions/{revisionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring back an earlier state (editor, NOTE-24). The current state is kept in the history. 409 NOTE_VERSION_CONFLICT if outdated. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    revisionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description The note version the restore is based on (409 if outdated) */
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            type: "text" | "list";
+                            /** @description NOTE-17: the content is encrypted with a password (title stays readable) */
+                            locked: boolean;
+                            version: number;
+                            /**
+                             * @description Caller's role on the note
+                             * @enum {string}
+                             */
+                            role: "owner" | "editor" | "viewer";
+                            /** @description Pinned by the caller */
+                            pinned: boolean;
+                            /** @description NOTE-23: archived by the caller */
+                            archived: boolean;
+                            /** @description NOTE-22: when the owner moved the note to the trash; null for live notes */
+                            trashedAt: string | null;
+                            /** @description The caller's own categories on this note */
+                            categories: {
+                                id: string;
+                                name: string;
+                                color: string;
+                            }[];
+                            owner: {
+                                id: string;
+                                username: string;
+                            };
+                            /** @description Has other members or active share links */
+                            shared: boolean;
+                            createdAt: string;
+                            updatedAt: string;
+                            /** @description null when the last edit came through a share link */
+                            updatedBy: {
+                                id: string;
+                                username: string;
+                            } | null;
+                            content: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes/{id}/archived": {
         parameters: {
             query?: never;
