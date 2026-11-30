@@ -54,11 +54,13 @@ object WidgetUpdater {
             NotesListWidgetReceiver::class.java.name -> NotesListWidget()
             NotesByTypeWidgetReceiver::class.java.name -> NotesByTypeWidget()
             NoteWidgetReceiver::class.java.name -> NoteWidget()
+            QuickNoteWidgetReceiver::class.java.name -> QuickNoteWidget()
             else -> null
         }
 
     private val allWidgets: List<GlanceAppWidget>
-        get() = listOf(NotesListWidget(), NotesByTypeWidget(), NoteWidget())
+        // QuickNoteWidget has no data (refresh skips it: no config), but follows the theme.
+        get() = listOf(NotesListWidget(), NotesByTypeWidget(), NoteWidget(), QuickNoteWidget())
 
     suspend fun widgetIds(context: Context): List<Pair<GlanceAppWidget, GlanceId>> {
         val manager = GlanceAppWidgetManager(context)

@@ -57,7 +57,6 @@
 - Offline mode with sync (APK)
 - Real-time collaborative editing (WebSocket / CRDT)
 - Images and attachments
-- Android App Links (open `/s/…` links directly in the app), share-to-Self-Notes intent
 - Reminders
 - Account deletion from the UI
 - Docker images published to GHCR on each release

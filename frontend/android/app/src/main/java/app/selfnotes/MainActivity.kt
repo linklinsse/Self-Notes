@@ -1,5 +1,6 @@
 package app.selfnotes
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import app.selfnotes.session.SelfNotesNativePlugin
@@ -11,7 +12,13 @@ class MainActivity : BridgeActivity() {
         installSplashScreen()
         // Local plugins must be registered before the bridge starts in super.onCreate().
         registerPlugin(SelfNotesNativePlugin::class.java)
+        intent?.let { intent = ShareIntents.asNewNoteLink(it) }
         super.onCreate(savedInstanceState)
+    }
+
+    /** NOTE-29: text shared while the app is open arrives here. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(ShareIntents.asNewNoteLink(intent))
     }
 
     /**

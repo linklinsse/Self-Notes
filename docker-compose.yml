@@ -31,6 +31,7 @@ services:
       SHARE_LINK_MAX_FAILURES: ${SHARE_LINK_MAX_FAILURES:-10}
       SHARE_LINK_BLOCK: ${SHARE_LINK_BLOCK:-15m}
       TRASH_RETENTION_DAYS: ${TRASH_RETENTION_DAYS:-7}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
       # Keep it on in production. The end-to-end tests turn it off (they create many accounts).
       RATE_LIMIT: ${RATE_LIMIT:-true}
     ports:

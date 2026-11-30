@@ -117,6 +117,9 @@ jobs:
       # Retried when Maven Central refuses a download (429), see the script.
       - name: Assemble unsigned release APK
         working-directory: frontend/android
+        env:
+          # NOTE-30: share links of this server open in the app (App Links).
+          VITE_DEFAULT_SERVER_URL: ${{ vars.DEFAULT_SERVER_URL }}
         run: |
           chmod +x gradlew
           ../../.github/scripts/gradle-retry.sh assembleRelease

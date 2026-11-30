@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
+import { setSharedServer } from '../../api/client';
+import { platform } from '../../platform';
 import { publicApi } from '../../api/endpoints';
 import { errorMessage, isApiError } from '../../api/errors';
 import type { SharedNote } from '../../api/types';
@@ -12,8 +14,22 @@ import { NoteEditorBody, SaveStatusBadge } from '../notes/NoteEditorBody';
 import { useDraft } from '../notes/useDraft';
 
 /** SHARE-8: a note opened through a share link, without an account. */
+/** NOTE-30: in the Android app, the https origin of the share link that opened this page. */
+function linkServer(param: string | null): string | null {
+  if (platform.kind !== 'android' || !param) return null;
+  try {
+    const url = new URL(param);
+    return url.protocol === 'https:' ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
 export function SharedNotePage() {
   const { token = '' } = useParams();
+  const [params] = useSearchParams();
+  // Set before the first request (useState runs during the first render, before the query).
+  useState(() => setSharedServer(linkServer(params.get('server'))));
   const shared = useQuery({ queryKey: ['shared', token], queryFn: () => publicApi.shared(token), retry: false });
 
   const bar = (

@@ -44,6 +44,24 @@
                 <data android:scheme="selfnotes" android:host="notes" />
             </intent-filter>
 
+            <!--
+                NOTE-30: share links (https://<server>/s/<token>) of the build's default server open
+                here, once the server proves the app is its own (/.well-known/assetlinks.json).
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${appLinksHost}" android:pathPrefix="/s/" />
+            </intent-filter>
+
+            <!-- NOTE-29: "Share" from another app with text: becomes a new note (ShareIntents). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
         </activity>
 
         <!--
@@ -106,6 +124,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_note_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.QuickNoteWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_quick_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_info" />
         </receiver>
 
         <provider
