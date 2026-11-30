@@ -25,10 +25,9 @@
   --sn-danger: #ff8a8a;
   --sn-success: #8fe3a8;
   --sn-code-bg: #0d0d12;
-  --sn-font-display: Georgia, "Times New Roman", serif;
-  --sn-font-body:
-    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --sn-font-mono: "SF Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sn-font-display: Georgia, 'Times New Roman', serif;
+  --sn-font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --sn-font-mono: 'SF Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
   --sn-fs-xs: 13px;
   --sn-fs-sm: 15px;
   --sn-fs-md: 16px;
@@ -81,7 +80,7 @@ a {
 }
 
 /* NOTE-18: anchors land below the sticky top bar and the sticky note title (NOTE-20). */
-.markdown [id^="user-content-"] {
+.markdown [id^='user-content-'] {
   /* The note head shrinks while the page scrolls to the anchor: leave room for that too. */
   scroll-margin-top: calc(var(--topbar-h) + env(safe-area-inset-top) + 120px);
 }
@@ -408,7 +407,7 @@ textarea:focus-visible {
   min-height: 44px;
 }
 
-.switch-row input[type="checkbox"] {
+.switch-row input[type='checkbox'] {
   width: 22px;
   height: 22px;
 }
@@ -685,11 +684,7 @@ textarea:focus-visible {
 }
 
 .note-grid.has-columns .note-card.has-accent {
-  border-left-width: clamp(
-    3px,
-    calc(100cqi / var(--grid-columns) * 0.035),
-    6px
-  );
+  border-left-width: clamp(3px, calc(100cqi / var(--grid-columns) * 0.035), 6px);
 }
 
 .note-card {
@@ -1228,7 +1223,7 @@ textarea:focus-visible {
   background: var(--sn-accent-bg);
 }
 
-.menu-check input[type="checkbox"] {
+.menu-check input[type='checkbox'] {
   width: 20px;
   height: 20px;
 }
@@ -1641,7 +1636,7 @@ textarea:focus-visible {
   margin-left: -1.4em;
 }
 
-.markdown li input[type="checkbox"] {
+.markdown li input[type='checkbox'] {
   display: inline-grid;
   width: 18px;
   height: 18px;
@@ -1650,7 +1645,7 @@ textarea:focus-visible {
   vertical-align: -3px;
 }
 
-.markdown li input[type="checkbox"]::after {
+.markdown li input[type='checkbox']::after {
   width: 11px;
   height: 11px;
 }
@@ -1755,9 +1750,9 @@ textarea:focus-visible {
 
 /* Themed checkboxes: border in text2 (≥ 3:1), filled with the checkbox color, mark in on-accent color. */
 .checkbox,
-.menu-check input[type="checkbox"],
-.switch-row input[type="checkbox"],
-.markdown li input[type="checkbox"] {
+.menu-check input[type='checkbox'],
+.switch-row input[type='checkbox'],
+.markdown li input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
   display: inline-grid;
@@ -1778,10 +1773,10 @@ textarea:focus-visible {
 }
 
 .checkbox::after,
-.menu-check input[type="checkbox"]::after,
-.switch-row input[type="checkbox"]::after,
-.markdown li input[type="checkbox"]::after {
-  content: "";
+.menu-check input[type='checkbox']::after,
+.switch-row input[type='checkbox']::after,
+.markdown li input[type='checkbox']::after {
+  content: '';
   width: 14px;
   height: 14px;
   background: var(--sn-on-accent-fill);
@@ -1794,17 +1789,17 @@ textarea:focus-visible {
 }
 
 .checkbox:checked,
-.menu-check input[type="checkbox"]:checked,
-.switch-row input[type="checkbox"]:checked,
-.markdown li input[type="checkbox"]:checked {
+.menu-check input[type='checkbox']:checked,
+.switch-row input[type='checkbox']:checked,
+.markdown li input[type='checkbox']:checked {
   background: var(--sn-checkbox);
   border-color: var(--sn-checkbox);
 }
 
 .checkbox:checked::after,
-.menu-check input[type="checkbox"]:checked::after,
-.switch-row input[type="checkbox"]:checked::after,
-.markdown li input[type="checkbox"]:checked::after {
+.menu-check input[type='checkbox']:checked::after,
+.switch-row input[type='checkbox']:checked::after,
+.markdown li input[type='checkbox']:checked::after {
   transform: scale(1);
 }
 
@@ -1813,7 +1808,7 @@ textarea:focus-visible {
 }
 
 .checkbox:disabled,
-.markdown li input[type="checkbox"] {
+.markdown li input[type='checkbox'] {
   cursor: default;
 }
 

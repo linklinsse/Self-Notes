@@ -59,9 +59,7 @@
     {
       "name": "links and code stay as written",
       "content": "- [ ] [link](http://x) `code`",
-      "items": [
-        { "line": 0, "checked": false, "text": "[link](http://x) `code`" }
-      ]
+      "items": [{ "line": 0, "checked": false, "text": "[link](http://x) `code`" }]
     }
   ]
 }

@@ -1,13 +1,6 @@
-import {
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { Icon } from "../../components/Icon";
-import { InlineMarkdown } from "../../markdown/Markdown";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useLayoutEffect, useRef, useState } from 'react';
+import { Icon } from '../../components/Icon';
+import { InlineMarkdown } from '../../markdown/Markdown';
 import {
   type ItemLine,
   type Line,
@@ -19,8 +12,8 @@ import {
   removeItem,
   serializeLines,
   updateItem,
-} from "../../markdown/listModel";
-import { platform } from "../../platform";
+} from '../../markdown/listModel';
+import { platform } from '../../platform';
 
 /** Keep the previous keys when the structure is unchanged, so rows and focus survive server updates. */
 function reconcile(prev: Line[], next: Line[]): Line[] {
@@ -30,8 +23,7 @@ function reconcile(prev: Line[], next: Line[]): Line[] {
   });
 }
 
-const depth = (line: ItemLine) =>
-  Math.min(4, Math.floor(line.indent.replace(/\t/g, "  ").length / 2));
+const depth = (line: ItemLine) => Math.min(4, Math.floor(line.indent.replace(/\t/g, '  ').length / 2));
 
 /**
  * NOTE-4: on phones (the Android app, touch screens), Enter starts a new line in the item, and
@@ -39,16 +31,15 @@ const depth = (line: ItemLine) =>
  * Shift+Enter a new line.
  */
 const enterBreaksLine = () =>
-  platform.kind === "android" ||
-  (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches);
+  platform.kind === 'android' || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 
 /** A text area as tall as its text. */
-function ItemTextarea(props: React.ComponentProps<"textarea">) {
+function ItemTextarea(props: React.ComponentProps<'textarea'>) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    el.style.height = "auto";
+    el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
   }, [props.value]);
   return <textarea ref={ref} rows={1} {...props} />;
@@ -97,10 +88,7 @@ export function ChecklistEditor({
 
   /** Ends a multiline item typed on a phone: its trailing empty lines go, the next item starts. */
   function finishItem(line: ItemLine) {
-    addAfter(
-      line.key,
-      updateItem(lines, line.key, { text: line.text.replace(/\n+$/, "") }),
-    );
+    addAfter(line.key, updateItem(lines, line.key, { text: line.text.replace(/\n+$/, '') }));
   }
 
   function toggle(line: ItemLine) {
@@ -114,11 +102,7 @@ export function ChecklistEditor({
 
   function onTextChange(line: ItemLine, value: string) {
     // Phone keyboards may skip the keydown: Enter on the empty last line shows up here.
-    if (
-      enterBreaksLine() &&
-      value === `${line.text}\n` &&
-      line.text.endsWith("\n")
-    ) {
+    if (enterBreaksLine() && value === `${line.text}\n` && line.text.endsWith('\n')) {
       finishItem(line);
       return;
     }
@@ -129,33 +113,26 @@ export function ChecklistEditor({
     const visible = all;
     const pos = visible.findIndex((l) => l.key === line.key);
     const { selectionStart, selectionEnd } = e.currentTarget;
-    const onFirstLine = !line.text.slice(0, selectionStart).includes("\n");
-    const onLastLine = !line.text.slice(selectionEnd).includes("\n");
-    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+    const onFirstLine = !line.text.slice(0, selectionStart).includes('\n');
+    const onLastLine = !line.text.slice(selectionEnd).includes('\n');
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
       if (e.shiftKey) return; // a new line in the item
       if (!enterBreaksLine()) {
         e.preventDefault();
         addAfter(line.key);
-      } else if (
-        selectionStart === line.text.length &&
-        (line.text === "" || line.text.endsWith("\n"))
-      ) {
+      } else if (selectionStart === line.text.length && (line.text === '' || line.text.endsWith('\n'))) {
         e.preventDefault();
         finishItem(line);
       }
-    } else if (e.key === "Backspace" && line.text === "") {
+    } else if (e.key === 'Backspace' && line.text === '') {
       e.preventDefault();
       const neighbour = visible[pos - 1] ?? visible[pos + 1];
       commit(removeItem(lines, line.key));
       setFocusKey(neighbour?.key ?? null);
-    } else if (e.key === "ArrowUp" && pos > 0 && onFirstLine) {
+    } else if (e.key === 'ArrowUp' && pos > 0 && onFirstLine) {
       e.preventDefault();
       setFocusKey(visible[pos - 1]!.key);
-    } else if (
-      e.key === "ArrowDown" &&
-      pos < visible.length - 1 &&
-      onLastLine
-    ) {
+    } else if (e.key === 'ArrowDown' && pos < visible.length - 1 && onLastLine) {
       e.preventDefault();
       setFocusKey(visible[pos + 1]!.key);
     }
@@ -171,9 +148,7 @@ export function ChecklistEditor({
 
   function onDragMove(e: PointerEvent<HTMLSpanElement>) {
     if (!dragKey || !list.current) return;
-    const rows = Array.from(
-      list.current.querySelectorAll<HTMLElement>("[data-key]"),
-    );
+    const rows = Array.from(list.current.querySelectorAll<HTMLElement>('[data-key]'));
     const target = rows.find((row) => {
       const box = row.getBoundingClientRect();
       return e.clientY >= box.top && e.clientY <= box.bottom;
@@ -188,8 +163,8 @@ export function ChecklistEditor({
       <li
         key={line.key}
         data-key={line.key}
-        className={`check-item ${line.checked ? "is-done" : ""} ${dragKey === line.key ? "is-dragging" : ""}`}
-        style={{ "--depth": depth(line) } as CSSProperties}
+        className={`check-item ${line.checked ? 'is-done' : ''} ${dragKey === line.key ? 'is-dragging' : ''}`}
+        style={{ '--depth': depth(line) } as CSSProperties}
       >
         {!readOnly && (
           <span
@@ -209,7 +184,7 @@ export function ChecklistEditor({
           checked={line.checked}
           disabled={readOnly}
           onChange={() => toggle(line)}
-          aria-label={`${line.checked ? "Uncheck" : "Check"} ${firstLine(line.text) || "item"}`}
+          aria-label={`${line.checked ? 'Uncheck' : 'Check'} ${firstLine(line.text) || 'item'}`}
         />
         {editing ? (
           <ItemTextarea
@@ -223,15 +198,14 @@ export function ChecklistEditor({
           />
         ) : (
           <span
-            className={`item-text ${line.text ? "" : "is-empty"}`}
+            className={`item-text ${line.text ? '' : 'is-empty'}`}
             tabIndex={readOnly ? undefined : 0}
             onFocus={() => !readOnly && setFocusKey(line.key)}
             onClick={(e) => {
-              if (!readOnly && !(e.target as Element).closest("a"))
-                setFocusKey(line.key);
+              if (!readOnly && !(e.target as Element).closest('a')) setFocusKey(line.key);
             }}
           >
-            {line.text ? <InlineMarkdown text={line.text} /> : "Empty item"}
+            {line.text ? <InlineMarkdown text={line.text} /> : 'Empty item'}
           </span>
         )}
         {!readOnly && (
@@ -249,8 +223,7 @@ export function ChecklistEditor({
     );
   }
 
-  if (all.length === 0 && readOnly)
-    return <p className="muted">This list is empty.</p>;
+  if (all.length === 0 && readOnly) return <p className="muted">This list is empty.</p>;
 
   return (
     <div className="checklist">
@@ -258,11 +231,7 @@ export function ChecklistEditor({
         {all.map(renderRow)}
       </ul>
       {!readOnly && (
-        <button
-          type="button"
-          className="add-item"
-          onClick={() => addAfter(null)}
-        >
+        <button type="button" className="add-item" onClick={() => addAfter(null)}>
           <Icon name="plus" size={18} />
           Add item
         </button>

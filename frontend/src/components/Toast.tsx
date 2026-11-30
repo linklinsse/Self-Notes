@@ -1,11 +1,4 @@
-import {
-  type ReactNode,
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
+import { type ReactNode, createContext, useCallback, useContext, useMemo, useState } from 'react';
 
 export interface ToastAction {
   label: string;
@@ -15,15 +8,11 @@ export interface ToastAction {
 interface Toast {
   id: number;
   message: string;
-  kind: "info" | "error";
+  kind: 'info' | 'error';
   action?: ToastAction;
 }
 
-type Show = (
-  message: string,
-  kind?: Toast["kind"],
-  action?: ToastAction,
-) => void;
+type Show = (message: string, kind?: Toast['kind'], action?: ToastAction) => void;
 
 const ToastContext = createContext<Show>(() => {});
 
@@ -32,17 +21,11 @@ let nextId = 0;
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const dismiss = useCallback(
-    (id: number) => setToasts((list) => list.filter((t) => t.id !== id)),
-    [],
-  );
+  const dismiss = useCallback((id: number) => setToasts((list) => list.filter((t) => t.id !== id)), []);
   const show = useCallback<Show>(
-    (message, kind = "info", action) => {
+    (message, kind = 'info', action) => {
       const id = ++nextId;
-      setToasts((list) => [
-        ...list,
-        { id, message, kind, ...(action ? { action } : {}) },
-      ]);
+      setToasts((list) => [...list, { id, message, kind, ...(action ? { action } : {}) }]);
       // A toast with a button stays longer: time to reach it.
       setTimeout(() => dismiss(id), action ? 6000 : 3500);
     },

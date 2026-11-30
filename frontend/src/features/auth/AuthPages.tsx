@@ -1,28 +1,19 @@
-import { type FormEvent, type ReactNode, useState } from "react";
-import { Link } from "react-router";
-import { isApiError } from "../../api/errors";
-import { useAuth } from "../../auth/AuthProvider";
-import { Button, ErrorNote, Field } from "../../components/ui";
-import type { ServerCheck } from "./server";
-import { ServerField } from "./ServerField";
-import { USERNAME_HINT, usernameInputProps } from "./username";
+import { type FormEvent, type ReactNode, useState } from 'react';
+import { Link } from 'react-router';
+import { isApiError } from '../../api/errors';
+import { useAuth } from '../../auth/AuthProvider';
+import { Button, ErrorNote, Field } from '../../components/ui';
+import type { ServerCheck } from './server';
+import { ServerField } from './ServerField';
+import { USERNAME_HINT, usernameInputProps } from './username';
 
 /** AUTH-1: sign-up is offered only when the chosen server allows it (unknown: offered). */
 type Render = ReactNode | ((registrationOpen: boolean) => ReactNode);
 
-function AuthLayout({
-  title,
-  children,
-  footer,
-}: {
-  title: string;
-  children: Render;
-  footer: Render;
-}) {
+function AuthLayout({ title, children, footer }: { title: string; children: Render; footer: Render }) {
   const [check, setCheck] = useState<ServerCheck | null>(null);
   const registrationOpen = !check?.ok || check.registration;
-  const render = (part: Render) =>
-    typeof part === "function" ? part(registrationOpen) : part;
+  const render = (part: Render) => (typeof part === 'function' ? part(registrationOpen) : part);
   const end = render(footer);
   return (
     <main className="auth-page">
@@ -39,19 +30,17 @@ function AuthLayout({
 
 function messageFor(err: unknown): string {
   if (isApiError(err)) {
-    if (err.isOffline)
-      return "Can't reach the server. Check your connection or the server address.";
-    if (err.code === "VALIDATION_ERROR")
-      return `Please check the fields. Username: ${USERNAME_HINT.toLowerCase()}`;
+    if (err.isOffline) return "Can't reach the server. Check your connection or the server address.";
+    if (err.code === 'VALIDATION_ERROR') return `Please check the fields. Username: ${USERNAME_HINT.toLowerCase()}`;
     return err.message;
   }
-  return "Something went wrong.";
+  return 'Something went wrong.';
 }
 
 export function LoginPage() {
   const { login } = useAuth();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,12 +85,7 @@ export function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
         />
         {error && <ErrorNote>{error}</ErrorNote>}
-        <Button
-          type="submit"
-          variant="primary"
-          busy={busy}
-          className="btn-block"
-        >
+        <Button type="submit" variant="primary" busy={busy} className="btn-block">
           Sign in
         </Button>
       </form>
@@ -111,8 +95,8 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const { register } = useAuth();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -140,8 +124,7 @@ export function RegisterPage() {
       {(registrationOpen) =>
         !registrationOpen ? (
           <p className="auth-closed muted">
-            Sign-up is closed on this server. Ask its administrator for an
-            account, or choose another server above.
+            Sign-up is closed on this server. Ask its administrator for an account, or choose another server above.
           </p>
         ) : (
           <form className="form" onSubmit={submit}>
@@ -166,12 +149,7 @@ export function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
             {error && <ErrorNote>{error}</ErrorNote>}
-            <Button
-              type="submit"
-              variant="primary"
-              busy={busy}
-              className="btn-block"
-            >
+            <Button type="submit" variant="primary" busy={busy} className="btn-block">
               Create account
             </Button>
           </form>

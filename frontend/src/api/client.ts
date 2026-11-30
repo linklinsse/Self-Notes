@@ -1,20 +1,12 @@
-import createClient from "openapi-fetch";
-import { platform } from "../platform";
-import { ApiError, networkError } from "./errors";
-import type { paths } from "./schema";
-import {
-  getAccessToken,
-  recoverFromUnauthorized,
-  transportHeaders,
-} from "./session";
+import createClient from 'openapi-fetch';
+import { platform } from '../platform';
+import { ApiError, networkError } from './errors';
+import type { paths } from './schema';
+import { getAccessToken, recoverFromUnauthorized, transportHeaders } from './session';
 
 /** Endpoints that never carry the access token. */
 function isPublicPath(path: string): boolean {
-  return (
-    path === "/api/health" ||
-    path.startsWith("/api/v1/auth/") ||
-    path.startsWith("/api/v1/shared/")
-  );
+  return path === '/api/health' || path.startsWith('/api/v1/auth/') || path.startsWith('/api/v1/shared/');
 }
 
 /**
@@ -22,9 +14,7 @@ function isPublicPath(path: string): boolean {
  * everything else to the server chosen on the login page.
  */
 function baseUrlFor(path: string): string {
-  return path.startsWith("/api/v1/shared/")
-    ? window.location.origin
-    : platform.getServerUrl();
+  return path.startsWith('/api/v1/shared/') ? window.location.origin : platform.getServerUrl();
 }
 
 async function send(request: Request): Promise<Response> {
@@ -40,24 +30,15 @@ async function apiFetch(input: Request): Promise<Response> {
   const { pathname, search } = new URL(input.url);
   const url = `${baseUrlFor(pathname)}${pathname}${search}`;
   // Buffer the body: it can then be sent twice (retry after refresh), and Safari cannot send streams.
-  const raw =
-    input.method === "GET" || input.method === "HEAD"
-      ? null
-      : await input.arrayBuffer();
+  const raw = input.method === 'GET' || input.method === 'HEAD' ? null : await input.arrayBuffer();
   const body = raw && raw.byteLength > 0 ? raw : undefined;
 
   const build = (token: string | null) => {
     const headers = new Headers(input.headers);
-    if (!body) headers.delete("Content-Type"); // Fastify rejects an empty JSON body
-    for (const [name, value] of Object.entries(transportHeaders()))
-      headers.set(name, value);
-    if (token) headers.set("Authorization", `Bearer ${token}`);
-    return new Request(url, {
-      method: input.method,
-      headers,
-      body,
-      credentials: "include",
-    });
+    if (!body) headers.delete('Content-Type'); // Fastify rejects an empty JSON body
+    for (const [name, value] of Object.entries(transportHeaders())) headers.set(name, value);
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    return new Request(url, { method: input.method, headers, body, credentials: 'include' });
   };
 
   if (isPublicPath(pathname)) return send(build(null));
@@ -69,10 +50,7 @@ async function apiFetch(input: Request): Promise<Response> {
 }
 
 // The base URL is a placeholder: apiFetch replaces it with the current server on each request.
-export const api = createClient<paths>({
-  baseUrl: "http://self-notes.invalid",
-  fetch: apiFetch,
-});
+export const api = createClient<paths>({ baseUrl: 'http://self-notes.invalid', fetch: apiFetch });
 
 interface FetchResult<T> {
   data?: T;
@@ -90,9 +68,7 @@ export async function unwrap<T>(call: Promise<FetchResult<T>>): Promise<T> {
     throw networkError();
   }
   if (result.response.ok) return result.data as T;
-  const body = result.error as
-    | { error?: { code?: string; message?: string; details?: unknown } }
-    | undefined;
+  const body = result.error as { error?: { code?: string; message?: string; details?: unknown } } | undefined;
   throw new ApiError(
     result.response.status,
     body?.error?.code ?? `HTTP_${result.response.status}`,

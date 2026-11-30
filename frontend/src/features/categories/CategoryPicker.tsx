@@ -1,15 +1,15 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
-import { Link } from "react-router";
-import { categoriesApi } from "../../api/endpoints";
-import { errorMessage } from "../../api/errors";
-import { keys, useCategories, useNoteState } from "../../api/queries";
-import type { Note } from "../../api/types";
-import { Popover } from "../../components/Popover";
-import { useToast } from "../../components/Toast";
-import { IconButton } from "../../components/ui";
-import { useTheme } from "../../themes/ThemeProvider";
-import { ColorDot } from "./CategoryChip";
+import { useQueryClient } from '@tanstack/react-query';
+import { type FormEvent, useState } from 'react';
+import { Link } from 'react-router';
+import { categoriesApi } from '../../api/endpoints';
+import { errorMessage } from '../../api/errors';
+import { keys, useCategories, useNoteState } from '../../api/queries';
+import type { Note } from '../../api/types';
+import { Popover } from '../../components/Popover';
+import { useToast } from '../../components/Toast';
+import { IconButton } from '../../components/ui';
+import { useTheme } from '../../themes/ThemeProvider';
+import { ColorDot } from './CategoryChip';
 
 /** CAT-3 / CAT-4: tag a note with the caller's own categories. */
 export function CategoryPicker({ note }: { note: Note }) {
@@ -18,7 +18,7 @@ export function CategoryPicker({ note }: { note: Note }) {
   const client = useQueryClient();
   const theme = useTheme();
   const toast = useToast();
-  const [name, setName] = useState("");
+  const [name, setName] = useState('');
   const all = categories.data ?? [];
   const selected = note.categories.map((c) => c.id);
 
@@ -26,7 +26,7 @@ export function CategoryPicker({ note }: { note: Note }) {
     try {
       await noteState.setCategories(ids, list);
     } catch (err) {
-      toast(errorMessage(err), "error");
+      toast(errorMessage(err), 'error');
     }
   }
 
@@ -35,34 +35,26 @@ export function CategoryPicker({ note }: { note: Note }) {
     const trimmed = name.trim();
     if (!trimmed) return;
     try {
-      const color =
-        theme.categoryPresets[all.length % theme.categoryPresets.length]!;
+      const color = theme.categoryPresets[all.length % theme.categoryPresets.length]!;
       const category = await categoriesApi.create(trimmed, color);
-      setName("");
+      setName('');
       await client.invalidateQueries({ queryKey: keys.categories });
       await set([...selected, category.id], [...all, category]);
     } catch (err) {
-      toast(errorMessage(err), "error");
+      toast(errorMessage(err), 'error');
     }
   }
 
   return (
     <Popover
       trigger={({ toggle, open }) => (
-        <IconButton
-          icon="tag"
-          label="Categories"
-          onClick={toggle}
-          active={open || selected.length > 0}
-        />
+        <IconButton icon="tag" label="Categories" onClick={toggle} active={open || selected.length > 0} />
       )}
     >
       {() => (
         <div className="menu picker">
           <p className="menu-title">Categories</p>
-          {all.length === 0 && (
-            <p className="menu-hint">No categories yet. Create one below.</p>
-          )}
+          {all.length === 0 && <p className="menu-hint">No categories yet. Create one below.</p>}
           {all.map((c) => {
             const checked = selected.includes(c.id);
             return (
@@ -70,13 +62,7 @@ export function CategoryPicker({ note }: { note: Note }) {
                 <input
                   type="checkbox"
                   checked={checked}
-                  onChange={() =>
-                    void set(
-                      checked
-                        ? selected.filter((id) => id !== c.id)
-                        : [...selected, c.id],
-                    )
-                  }
+                  onChange={() => void set(checked ? selected.filter((id) => id !== c.id) : [...selected, c.id])}
                 />
                 <ColorDot color={c.color} />
                 <span>{c.name}</span>
@@ -84,17 +70,8 @@ export function CategoryPicker({ note }: { note: Note }) {
             );
           })}
           <form className="menu-form" onSubmit={create}>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="New category"
-              maxLength={40}
-            />
-            <button
-              type="submit"
-              className="btn btn-ghost"
-              disabled={!name.trim()}
-            >
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New category" maxLength={40} />
+            <button type="submit" className="btn btn-ghost" disabled={!name.trim()}>
               Add
             </button>
           </form>

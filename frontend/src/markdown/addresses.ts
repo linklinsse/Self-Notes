@@ -4,83 +4,25 @@
  * Detection is a heuristic for French and English street addresses:
  *   "12 rue de la Paix, 75002 Paris", "3 bis avenue Victor Hugo", "221B Baker Street".
  */
-import type { Link, Root } from "mdast";
-import { findAndReplace } from "mdast-util-find-and-replace";
+import type { Link, Root } from 'mdast';
+import { findAndReplace } from 'mdast-util-find-and-replace';
 
 /** "rue" → "(?:[Rr]ue|RUE)": case-insensitive street words without the `i` flag (it breaks \p{Lu}). */
-const anyCase = (word: string) =>
-  `(?:[${word[0]!.toUpperCase()}${word[0]}]${word.slice(1)}|${word.toUpperCase()})`;
+const anyCase = (word: string) => `(?:[${word[0]!.toUpperCase()}${word[0]}]${word.slice(1)}|${word.toUpperCase()})`;
 
 const FR_TYPES = [
-  "rue",
-  "avenue",
-  "av",
-  "boulevard",
-  "bd",
-  "bld",
-  "chemin",
-  "allée",
-  "allee",
-  "impasse",
-  "place",
-  "quai",
-  "route",
-  "rte",
-  "square",
-  "passage",
-  "rond-point",
-  "voie",
-  "sentier",
-  "faubourg",
-  "fbg",
-  "parvis",
-  "esplanade",
-  "promenade",
-  "résidence",
-  "residence",
-  "cité",
-  "cite",
-  "hameau",
-  "lotissement",
-  "montée",
-  "traverse",
-  "villa",
-  "ruelle",
-  "venelle",
-  "lieu-dit",
+  'rue', 'avenue', 'av', 'boulevard', 'bd', 'bld', 'chemin', 'allée', 'allee', 'impasse', 'place', 'quai',
+  'route', 'rte', 'square', 'passage', 'rond-point', 'voie', 'sentier', 'faubourg', 'fbg', 'parvis',
+  'esplanade', 'promenade', 'résidence', 'residence', 'cité', 'cite', 'hameau', 'lotissement', 'montée',
+  'traverse', 'villa', 'ruelle', 'venelle', 'lieu-dit',
 ];
 const EN_TYPES = [
-  "street",
-  "st",
-  "road",
-  "rd",
-  "avenue",
-  "ave",
-  "boulevard",
-  "blvd",
-  "lane",
-  "ln",
-  "drive",
-  "dr",
-  "way",
-  "court",
-  "ct",
-  "place",
-  "pl",
-  "square",
-  "sq",
-  "terrace",
-  "crescent",
-  "close",
-  "highway",
-  "hwy",
+  'street', 'st', 'road', 'rd', 'avenue', 'ave', 'boulevard', 'blvd', 'lane', 'ln', 'drive', 'dr', 'way',
+  'court', 'ct', 'place', 'pl', 'square', 'sq', 'terrace', 'crescent', 'close', 'highway', 'hwy',
 ];
 // Longest first, so that "avenue" wins over "av".
 const alternation = (words: string[]) =>
-  [...new Set(words)]
-    .sort((a, b) => b.length - a.length)
-    .map(anyCase)
-    .join("|");
+  [...new Set(words)].sort((a, b) => b.length - a.length).map(anyCase).join('|');
 
 const NUMBER = String.raw`\d{1,4}(?:\s?(?:bis|ter|quater)\b|[A-Da-d]\b)?`;
 const WORD = String.raw`[\p{L}\d][\p{L}\d'’-]*`;
@@ -102,10 +44,7 @@ const FRENCH = String.raw`${NUMBER},?\s+(?:${alternation(FR_TYPES)})\.?${FR_NAME
 const ENGLISH = String.raw`${NUMBER}(?:\s+\p{Lu}[\p{L}'’-]*){1,4}\s+(?:${alternation(EN_TYPES)})\b\.?(?:,\s*${CITY})?`;
 
 /** Global, so that it can be used with findAndReplace and String.matchAll. */
-export const ADDRESS = new RegExp(
-  String.raw`(?<![\p{L}\d])(?:${FRENCH}|${ENGLISH})`,
-  "gu",
-);
+export const ADDRESS = new RegExp(String.raw`(?<![\p{L}\d])(?:${FRENCH}|${ENGLISH})`, 'gu');
 
 /** The addresses found in a piece of text, as written. */
 export function findAddresses(text: string): string[] {
@@ -114,7 +53,7 @@ export function findAddresses(text: string): string[] {
 
 /** geo: URI with a search query: every maps app understands it, none is imposed. */
 export function geoUrl(address: string): string {
-  return `geo:0,0?q=${encodeURIComponent(address.replace(/\s+/g, " ").trim())}`;
+  return `geo:0,0?q=${encodeURIComponent(address.replace(/\s+/g, ' ').trim())}`;
 }
 
 /** remark plugin: wraps the addresses of text nodes in links (never inside links or code). */
@@ -125,13 +64,13 @@ export function remarkAddresses() {
       [
         ADDRESS,
         (match: string): Link => ({
-          type: "link",
+          type: 'link',
           url: geoUrl(match),
-          title: "Open in a maps app",
-          children: [{ type: "text", value: match }],
+          title: 'Open in a maps app',
+          children: [{ type: 'text', value: match }],
         }),
       ],
-      { ignore: ["link", "linkReference", "inlineCode", "code"] },
+      { ignore: ['link', 'linkReference', 'inlineCode', 'code'] },
     );
   };
 }

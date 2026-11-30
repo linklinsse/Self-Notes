@@ -1,4 +1,4 @@
-import { CATEGORY_PRESETS, FONTS, RADII, SIZES } from "./tokens";
+import { CATEGORY_PRESETS, FONTS, RADII, SIZES } from './tokens';
 
 /** Palette tokens every theme defines (same names as the reference themes). */
 export interface ThemePalette {
@@ -35,22 +35,16 @@ export interface SelfNotesTokens {
   categoryPresets: string[];
 }
 
-export type Theme = ThemePalette &
-  SelfNotesTokens &
-  typeof FONTS &
-  typeof SIZES &
-  typeof RADII;
+export type Theme = ThemePalette & SelfNotesTokens & typeof FONTS & typeof SIZES & typeof RADII;
 
-export function defineTheme(
-  palette: ThemePalette & Partial<SelfNotesTokens>,
-): Theme {
+export function defineTheme(palette: ThemePalette & Partial<SelfNotesTokens>): Theme {
   const derived: SelfNotesTokens = {
     accentFill: palette.accent,
-    onAccentFill: palette.dark ? palette.bgBase : "#ffffff",
+    onAccentFill: palette.dark ? palette.bgBase : '#ffffff',
     link: palette.accent,
     checkbox: palette.accent,
-    danger: palette.dark ? "#ff8a8a" : "#c0264b",
-    success: palette.dark ? "#8fe3a8" : "#1f7a45",
+    danger: palette.dark ? '#ff8a8a' : '#c0264b',
+    success: palette.dark ? '#8fe3a8' : '#1f7a45',
     codeBg: palette.dark ? palette.bgBase : palette.bgRaised,
     categoryPresets: CATEGORY_PRESETS,
   };

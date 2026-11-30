@@ -7,14 +7,14 @@
  *   On Android the native mutex also covers the widgets.
  * - A network failure never ends the session (AUTH-4): only a 401 from /auth/refresh does.
  */
-import { type AccessToken, type SessionTokens, platform } from "../platform";
-import { storage } from "../platform/storage";
+import { type AccessToken, type SessionTokens, platform } from '../platform';
+import { storage } from '../platform/storage';
 
 /** Set while this device has a session: avoids a pointless refresh call (and 401) for guests. */
-const SESSION_HINT_KEY = "sn.hasSession";
+const SESSION_HINT_KEY = 'sn.hasSession';
 
 export function mightHaveSession(): boolean {
-  return storage.get(SESSION_HINT_KEY) === "1";
+  return storage.get(SESSION_HINT_KEY) === '1';
 }
 
 let accessToken: string | null = null;
@@ -26,9 +26,7 @@ const endedListeners = new Set<() => void>();
 const EARLY_REFRESH_MS = 30_000;
 
 export function transportHeaders(): Record<string, string> {
-  return platform.tokenTransport() === "body"
-    ? { "X-Token-Transport": "body" }
-    : {};
+  return platform.tokenTransport() === 'body' ? { 'X-Token-Transport': 'body' } : {};
 }
 
 function remember(token: AccessToken | null): void {
@@ -39,7 +37,7 @@ function remember(token: AccessToken | null): void {
 /** After login or register. */
 export async function acceptTokens(tokens: SessionTokens): Promise<void> {
   remember(tokens);
-  storage.set(SESSION_HINT_KEY, "1");
+  storage.set(SESSION_HINT_KEY, '1');
   await platform.session.save(tokens);
 }
 
@@ -69,8 +67,8 @@ export function onSessionEnded(listener: () => void): () => void {
 }
 
 async function withRefreshLock<T>(fn: () => Promise<T>): Promise<T> {
-  if (typeof navigator !== "undefined" && navigator.locks) {
-    return navigator.locks.request("sn-refresh", fn);
+  if (typeof navigator !== 'undefined' && navigator.locks) {
+    return navigator.locks.request('sn-refresh', fn);
   }
   return fn();
 }
@@ -93,8 +91,7 @@ export function refreshSession(force = false): Promise<boolean> {
 
 /** A valid access token, refreshing it first when needed. Null when signed out. */
 export async function getAccessToken(): Promise<string | null> {
-  if (accessToken && accessExpiresAt - Date.now() > EARLY_REFRESH_MS)
-    return accessToken;
+  if (accessToken && accessExpiresAt - Date.now() > EARLY_REFRESH_MS) return accessToken;
   const ok = await refreshSession();
   if (!ok) {
     if (accessToken) await endSession();

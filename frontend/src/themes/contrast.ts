@@ -1,19 +1,9 @@
 /** WCAG 2.x contrast helpers. */
 
 export function parseHex(hex: string): [number, number, number] {
-  const h = hex.replace("#", "");
-  const full =
-    h.length === 3
-      ? h
-          .split("")
-          .map((c) => c + c)
-          .join("")
-      : h.slice(0, 6);
-  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [
-    number,
-    number,
-    number,
-  ];
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6);
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
 }
 
 export function luminance(hex: string): number {
@@ -25,16 +15,11 @@ export function luminance(hex: string): number {
 }
 
 export function contrastRatio(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [
-    number,
-    number,
-  ];
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
 
 /** CAT-2: black or white text, whichever reads better on this color. */
-export function readableTextOn(hex: string): "#000000" | "#ffffff" {
-  return contrastRatio("#000000", hex) >= contrastRatio("#ffffff", hex)
-    ? "#000000"
-    : "#ffffff";
+export function readableTextOn(hex: string): '#000000' | '#ffffff' {
+  return contrastRatio('#000000', hex) >= contrastRatio('#ffffff', hex) ? '#000000' : '#ffffff';
 }

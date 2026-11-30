@@ -1,47 +1,33 @@
-import { type CSSProperties, useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { errorMessage } from "../../api/errors";
-import { useCategories, useCreateNote, useNoteList } from "../../api/queries";
-import type { NoteType } from "../../api/types";
-import { AppShell, Brand } from "../../components/AppShell";
-import { Icon } from "../../components/Icon";
-import { MenuItem, Popover } from "../../components/Popover";
-import { useToast } from "../../components/Toast";
-import {
-  Button,
-  CenteredSpinner,
-  EmptyState,
-  ErrorNote,
-  IconButton,
-} from "../../components/ui";
-import { readableTextOn } from "../../themes/contrast";
-import { useUser } from "../../auth/AuthProvider";
-import { useUpdatePreferences } from "../settings/usePreferences";
-import { NoteCard } from "./NoteCard";
-import {
-  NOTE_SORTS,
-  type NoteGroup,
-  apiSort,
-  groupNotes,
-  noteSortOf,
-} from "./noteGroups";
-import { GRID_COLUMNS, useGridColumns } from "./gridColumns";
+import { type CSSProperties, useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { errorMessage } from '../../api/errors';
+import { useCategories, useCreateNote, useNoteList } from '../../api/queries';
+import type { NoteType } from '../../api/types';
+import { AppShell, Brand } from '../../components/AppShell';
+import { Icon } from '../../components/Icon';
+import { MenuItem, Popover } from '../../components/Popover';
+import { useToast } from '../../components/Toast';
+import { Button, CenteredSpinner, EmptyState, ErrorNote, IconButton } from '../../components/ui';
+import { readableTextOn } from '../../themes/contrast';
+import { useUser } from '../../auth/AuthProvider';
+import { useUpdatePreferences } from '../settings/usePreferences';
+import { NoteCard } from './NoteCard';
+import { NOTE_SORTS, type NoteGroup, apiSort, groupNotes, noteSortOf } from './noteGroups';
+import { GRID_COLUMNS, useGridColumns } from './gridColumns';
 
-type Scope = "mine" | "shared";
+type Scope = 'mine' | 'shared';
 
 /**
  * NOTE-9 / NOTE-10: My notes and Shared with me, with search and filters kept in the URL.
  * NOTE-23: with `view="archive"`, the notes the user archived, theirs and shared ones together.
  */
-export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
-  const archive = view === "archive";
+export function NotesPage({ view = 'notes' }: { view?: 'notes' | 'archive' }) {
+  const archive = view === 'archive';
   const [params, setParams] = useSearchParams();
-  const scope: Scope = params.get("scope") === "shared" ? "shared" : "mine";
-  const q = params.get("q") ?? "";
-  const type = (["text", "list"] as const).find(
-    (t) => t === params.get("type"),
-  );
-  const category = params.getAll("category");
+  const scope: Scope = params.get('scope') === 'shared' ? 'shared' : 'mine';
+  const q = params.get('q') ?? '';
+  const type = (['text', 'list'] as const).find((t) => t === params.get('type'));
+  const category = params.getAll('category');
 
   const [search, setSearch] = useState(q);
   useEffect(() => {
@@ -49,8 +35,8 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
       if (search.trim() === q) return;
       setParams(
         (p) => {
-          if (search.trim()) p.set("q", search.trim());
-          else p.delete("q");
+          if (search.trim()) p.set('q', search.trim());
+          else p.delete('q');
           return p;
         },
         { replace: true },
@@ -66,7 +52,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
   const sort = noteSortOf(user.preferences.noteSort);
 
   const list = useNoteList({
-    scope: archive ? "all" : scope,
+    scope: archive ? 'all' : scope,
     view,
     limit: 50,
     sort: apiSort(sort),
@@ -88,19 +74,16 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
   async function newNote(noteType: NoteType) {
     try {
       const note = await create.mutateAsync({ type: noteType });
-      navigate(`/notes/${note.id}`, {
-        state: { focusTitle: true, created: true },
-      });
+      navigate(`/notes/${note.id}`, { state: { focusTitle: true, created: true } });
     } catch (err) {
-      toast(errorMessage(err), "error");
+      toast(errorMessage(err), 'error');
     }
   }
 
   // Grouping by category needs every note, not only the first page.
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = list;
   useEffect(() => {
-    if (sort === "category" && hasNextPage && !isFetchingNextPage)
-      void fetchNextPage();
+    if (sort === 'category' && hasNextPage && !isFetchingNextPage) void fetchNextPage();
   }, [sort, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const notes = list.data?.pages.flatMap((p) => p.items) ?? [];
@@ -113,12 +96,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
         <>
           {archive ? (
             <>
-              <Link
-                to="/"
-                className="icon-btn"
-                aria-label="Back to notes"
-                title="Back to notes"
-              >
+              <Link to="/" className="icon-btn" aria-label="Back to notes" title="Back to notes">
                 <Icon name="back" />
               </Link>
               <h1 className="topbar-title">Archive</h1>
@@ -139,14 +117,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
           {!archive && (
             <Popover
               align="end"
-              trigger={({ toggle, open }) => (
-                <IconButton
-                  icon="more"
-                  label="More"
-                  onClick={toggle}
-                  active={open}
-                />
-              )}
+              trigger={({ toggle, open }) => <IconButton icon="more" label="More" onClick={toggle} active={open} />}
             >
               {(close) => (
                 <div className="menu" role="menu">
@@ -154,7 +125,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
                     icon={<Icon name="archive" />}
                     onClick={() => {
                       close();
-                      navigate("/archive");
+                      navigate('/archive');
                     }}
                   >
                     Archive
@@ -163,7 +134,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
                     icon={<Icon name="trash" />}
                     onClick={() => {
                       close();
-                      navigate("/trash");
+                      navigate('/trash');
                     }}
                   >
                     Trash
@@ -172,12 +143,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
               )}
             </Popover>
           )}
-          <Link
-            to="/settings"
-            className="icon-btn"
-            aria-label="Settings"
-            title="Settings"
-          >
+          <Link to="/settings" className="icon-btn" aria-label="Settings" title="Settings">
             <Icon name="sliders" />
           </Link>
         </>
@@ -186,35 +152,29 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
       <div className="toolbar">
         {!archive && (
           <div className="tabs" role="tablist">
-            {(["mine", "shared"] as const).map((s) => (
+            {(['mine', 'shared'] as const).map((s) => (
               <button
                 key={s}
                 type="button"
                 role="tab"
                 aria-selected={scope === s}
-                className={`tab ${scope === s ? "is-active" : ""}`}
-                onClick={() =>
-                  update((p) =>
-                    s === "mine" ? p.delete("scope") : p.set("scope", s),
-                  )
-                }
+                className={`tab ${scope === s ? 'is-active' : ''}`}
+                onClick={() => update((p) => (s === 'mine' ? p.delete('scope') : p.set('scope', s)))}
               >
-                {s === "mine" ? "My notes" : "Shared with me"}
+                {s === 'mine' ? 'My notes' : 'Shared with me'}
               </button>
             ))}
           </div>
         )}
         <div className="segmented" aria-label="Note type">
-          {([undefined, "text", "list"] as const).map((t) => (
+          {([undefined, 'text', 'list'] as const).map((t) => (
             <button
-              key={t ?? "all"}
+              key={t ?? 'all'}
               type="button"
-              className={type === t ? "is-active" : ""}
-              onClick={() =>
-                update((p) => (t ? p.set("type", t) : p.delete("type")))
-              }
+              className={type === t ? 'is-active' : ''}
+              onClick={() => update((p) => (t ? p.set('type', t) : p.delete('type')))}
             >
-              {t === undefined ? "All" : t === "text" ? "Text" : "Lists"}
+              {t === undefined ? 'All' : t === 'text' ? 'Text' : 'Lists'}
             </button>
           ))}
         </div>
@@ -224,7 +184,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
             trigger={({ toggle, open }) => (
               <button
                 type="button"
-                className={`sort-btn ${open ? "is-open" : ""}`}
+                className={`sort-btn ${open ? 'is-open' : ''}`}
                 onClick={toggle}
                 aria-haspopup="menu"
                 aria-label={`Sort: ${NOTE_SORTS.find((s) => s.id === sort)!.label}`}
@@ -240,11 +200,10 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
                 {NOTE_SORTS.map((s) => (
                   <MenuItem
                     key={s.id}
-                    icon={<Icon name={s.id === sort ? "check" : "sort"} />}
+                    icon={<Icon name={s.id === sort ? 'check' : 'sort'} />}
                     onClick={() => {
                       close();
-                      if (s.id !== sort)
-                        void updatePreferences({ noteSort: s.id });
+                      if (s.id !== sort) void updatePreferences({ noteSort: s.id });
                     }}
                   >
                     {s.label}
@@ -259,38 +218,34 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
             trigger={({ toggle, open }) => (
               <button
                 type="button"
-                className={`sort-btn ${open ? "is-open" : ""}`}
+                className={`sort-btn ${open ? 'is-open' : ''}`}
                 onClick={toggle}
                 aria-haspopup="menu"
-                aria-label={`Notes per row: ${columns === 0 ? "automatic" : columns}`}
+                aria-label={`Notes per row: ${columns === 0 ? 'automatic' : columns}`}
                 title="Notes per row"
               >
                 <Icon name="grid" size={18} />
-                <span>{columns === 0 ? "Auto" : columns}</span>
+                <span>{columns === 0 ? 'Auto' : columns}</span>
               </button>
             )}
           >
             {(close) => (
               <div className="menu" role="menu">
                 <p className="menu-title">Notes per row</p>
-                <div
-                  className="per-row"
-                  role="group"
-                  aria-label="Notes per row"
-                >
+                <div className="per-row" role="group" aria-label="Notes per row">
                   {GRID_COLUMNS.map((n) => (
                     <button
                       key={n}
                       type="button"
-                      className={columns === n ? "is-active" : ""}
+                      className={columns === n ? 'is-active' : ''}
                       aria-pressed={columns === n}
-                      aria-label={n === 0 ? "Automatic" : `${n} per row`}
+                      aria-label={n === 0 ? 'Automatic' : `${n} per row`}
                       onClick={() => {
                         setColumns(n);
                         close();
                       }}
                     >
-                      {n === 0 ? "Auto" : n}
+                      {n === 0 ? 'Auto' : n}
                     </button>
                   ))}
                 </div>
@@ -308,21 +263,14 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
               <button
                 key={c.id}
                 type="button"
-                className={`filter-chip is-category ${active ? "is-active" : ""}`}
-                style={
-                  {
-                    "--chip-color": c.color,
-                    "--chip-text": readableTextOn(c.color),
-                  } as CSSProperties
-                }
+                className={`filter-chip is-category ${active ? 'is-active' : ''}`}
+                style={{ '--chip-color': c.color, '--chip-text': readableTextOn(c.color) } as CSSProperties}
                 aria-pressed={active}
                 onClick={() =>
                   update((p) => {
-                    const next = active
-                      ? category.filter((id) => id !== c.id)
-                      : [...category, c.id];
-                    p.delete("category");
-                    for (const id of next) p.append("category", id);
+                    const next = active ? category.filter((id) => id !== c.id) : [...category, c.id];
+                    p.delete('category');
+                    for (const id of next) p.append('category', id);
                   })
                 }
               >
@@ -344,12 +292,9 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
           </EmptyState>
         ) : archive ? (
           <EmptyState icon="archive" title="Nothing archived">
-            <p>
-              Notes you archive leave your grid and your widgets, and wait here.
-              Archiving only hides a note for you.
-            </p>
+            <p>Notes you archive leave your grid and your widgets, and wait here. Archiving only hides a note for you.</p>
           </EmptyState>
-        ) : scope === "shared" ? (
+        ) : scope === 'shared' ? (
           <EmptyState icon="users" title="Nothing shared with you yet">
             <p>Notes other people share with you will appear here.</p>
           </EmptyState>
@@ -361,19 +306,11 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
       ) : (
         <>
           {groups.map((group) => (
-            <NoteSection
-              key={group.key}
-              group={group}
-              showOwner={archive || scope === "shared"}
-              columns={columns}
-            />
+            <NoteSection key={group.key} group={group} showOwner={archive || scope === 'shared'} columns={columns} />
           ))}
           {list.hasNextPage && (
             <div className="centered">
-              <Button
-                onClick={() => list.fetchNextPage()}
-                busy={list.isFetchingNextPage}
-              >
+              <Button onClick={() => list.fetchNextPage()} busy={list.isFetchingNextPage}>
                 Load more
               </Button>
             </div>
@@ -386,13 +323,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
           <Popover
             align="end"
             trigger={({ toggle, open }) => (
-              <IconButton
-                icon="plus"
-                label="New note"
-                className="fab"
-                onClick={toggle}
-                active={open}
-              />
+              <IconButton icon="plus" label="New note" className="fab" onClick={toggle} active={open} />
             )}
           >
             {(close) => (
@@ -401,7 +332,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
                   icon={<Icon name="text" />}
                   onClick={() => {
                     close();
-                    void newNote("text");
+                    void newNote('text');
                   }}
                 >
                   Text note
@@ -410,7 +341,7 @@ export function NotesPage({ view = "notes" }: { view?: "notes" | "archive" }) {
                   icon={<Icon name="checklist" />}
                   onClick={() => {
                     close();
-                    void newNote("list");
+                    void newNote('list');
                   }}
                 >
                   Checklist
@@ -438,17 +369,11 @@ function NoteSection({
     <section className="note-section">
       {title && <h2 className="section-title">{title}</h2>}
       <div
-        className={`note-grid ${columns ? "has-columns" : ""}`}
-        style={
-          columns ? ({ "--grid-columns": columns } as CSSProperties) : undefined
-        }
+        className={`note-grid ${columns ? 'has-columns' : ''}`}
+        style={columns ? ({ '--grid-columns': columns } as CSSProperties) : undefined}
       >
         {notes.map((n) => (
-          <NoteCard
-            key={n.id}
-            note={n}
-            showOwner={showOwner && n.role !== "owner"}
-          />
+          <NoteCard key={n.id} note={n} showOwner={showOwner && n.role !== 'owner'} />
         ))}
       </div>
     </section>

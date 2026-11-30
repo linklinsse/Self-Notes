@@ -5,25 +5,25 @@
  *   with DOMPurify before it enters the page (NFR-5).
  * - Colors come from the current theme, so diagrams follow it.
  */
-import DOMPurify from "dompurify";
-import { useEffect, useState } from "react";
-import type { Theme } from "../themes";
-import { readableTextOn } from "../themes/contrast";
-import { useTheme } from "../themes/ThemeProvider";
+import DOMPurify from 'dompurify';
+import { useEffect, useState } from 'react';
+import type { Theme } from '../themes';
+import { readableTextOn } from '../themes/contrast';
+import { useTheme } from '../themes/ThemeProvider';
 
 let queue: Promise<unknown> = Promise.resolve();
 let counter = 0;
 
 async function draw(code: string, theme: Theme): Promise<string> {
-  const { default: mermaid } = await import("mermaid");
+  const { default: mermaid } = await import('mermaid');
   mermaid.initialize({
     startOnLoad: false,
-    securityLevel: "strict",
+    securityLevel: 'strict',
     // Labels as SVG text, not HTML in <foreignObject> (which DOMPurify removes, and which is
     // HTML coming from the note).
     htmlLabels: false,
     flowchart: { htmlLabels: false },
-    theme: "base",
+    theme: 'base',
     darkMode: theme.dark,
     fontFamily: theme.fontBody,
     themeVariables: {
@@ -38,12 +38,7 @@ async function draw(code: string, theme: Theme): Promise<string> {
       textColor: theme.text1,
       fontFamily: theme.fontBody,
       // Pie slices: the theme's accent, then the vivid category colors.
-      ...Object.fromEntries(
-        [theme.accent, ...theme.categoryPresets].map((color, i) => [
-          `pie${i + 1}`,
-          color,
-        ]),
-      ),
+      ...Object.fromEntries([theme.accent, ...theme.categoryPresets].map((color, i) => [`pie${i + 1}`, color])),
       pieSectionTextColor: theme.dark ? theme.bgBase : theme.text1,
       pieStrokeColor: theme.bgCard,
       pieOuterStrokeColor: theme.border,
@@ -71,9 +66,7 @@ async function draw(code: string, theme: Theme): Promise<string> {
   });
   await mermaid.parse(code); // throws a readable syntax error before anything is drawn
   const { svg } = await mermaid.render(`sn-mermaid-${++counter}`, code);
-  return DOMPurify.sanitize(svg, {
-    USE_PROFILES: { svg: true, svgFilters: true, html: true },
-  });
+  return DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true, html: true } });
 }
 
 /** One diagram at a time: mermaid keeps global state while it renders. */
@@ -83,9 +76,7 @@ function render(code: string, theme: Theme): Promise<string> {
   return job;
 }
 
-type Result =
-  | { svg: string; error?: undefined }
-  | { svg?: undefined; error: string };
+type Result = { svg: string; error?: undefined } | { svg?: undefined; error: string };
 
 export function MermaidDiagram({ code }: { code: string }) {
   const theme = useTheme();
@@ -95,9 +86,7 @@ export function MermaidDiagram({ code }: { code: string }) {
     let cancelled = false;
     render(code, theme).then(
       (svg) => !cancelled && setResult({ svg }),
-      (err: unknown) =>
-        !cancelled &&
-        setResult({ error: err instanceof Error ? err.message : String(err) }),
+      (err: unknown) => !cancelled && setResult({ error: err instanceof Error ? err.message : String(err) }),
     );
     return () => {
       cancelled = true;
@@ -107,9 +96,7 @@ export function MermaidDiagram({ code }: { code: string }) {
   if (result?.error !== undefined) {
     return (
       <figure className="mermaid-error">
-        <figcaption>
-          This Mermaid diagram has an error: {result.error.split("\n")[0]}
-        </figcaption>
+        <figcaption>This Mermaid diagram has an error: {result.error.split('\n')[0]}</figcaption>
         <pre>
           <code>{code}</code>
         </pre>
@@ -124,12 +111,5 @@ export function MermaidDiagram({ code }: { code: string }) {
     );
   }
   // Sanitized SVG from mermaid (strict) and DOMPurify: the only HTML a note can produce.
-  return (
-    <div
-      className="mermaid"
-      role="img"
-      aria-label="Diagram"
-      dangerouslySetInnerHTML={{ __html: result.svg }}
-    />
-  );
+  return <div className="mermaid" role="img" aria-label="Diagram" dangerouslySetInnerHTML={{ __html: result.svg }} />;
 }
