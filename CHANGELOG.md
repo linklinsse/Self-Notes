@@ -8,6 +8,9 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [0.5.1] - 2026-11-30
 
+### Added
+- Docker Compose: both services carry the `autoheal: "true"` label, so an autoheal container restarts them when they are unhealthy. `web` gets a healthcheck.
+
 ### Fixed
 - List cards are no taller than text cards: their checklist takes the height of a text card's 4 lines of preview, items are cut to the lines they get, and "+N more" counts the rest (NOTE-9, NOTE-21).
 - Reading a list note, the lines of a multiline item that start like Markdown blocks (`- 200 g flour`, `1. mix`, `# 3`, `> …`, `---`) stay on their own lines, as typed. They were joined to the first line, without their mark (NOTE-4).

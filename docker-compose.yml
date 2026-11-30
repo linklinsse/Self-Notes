@@ -11,6 +11,10 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     image: self-notes-backend:local
+    labels:
+      # An autoheal container on the host restarts the containers Docker reports as unhealthy
+      # (healthcheck below). Without autoheal, the label does nothing.
+      "autoheal": "true"
     restart: unless-stopped
     volumes:
       # The database: <DB_DIR>/prod.db, with prod.db-wal and prod.db-shm while the API runs.
@@ -50,9 +54,18 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
     image: self-notes-web:local
+    labels:
+      "autoheal": "true"
     restart: unless-stopped
     depends_on:
       backend:
         condition: service_healthy
     ports:
       - "${APP_PORT:-9292}:80"
+    healthcheck:
+      # Needed by autoheal: without a healthcheck, a container is never "unhealthy".
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
