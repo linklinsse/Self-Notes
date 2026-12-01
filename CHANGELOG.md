@@ -6,6 +6,11 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-01
+
+### Fixed
+- Docker Compose: `web` has a healthcheck again (nginx on `/`), so `docker compose ps` and tools such as autoheal see when it is down. `docker-compose.override.yml` is ignored by git, for local changes that `git pull` keeps.
+
 ## [0.12.0] - 2026-12-02
 
 ### Added
