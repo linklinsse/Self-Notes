@@ -82,7 +82,7 @@ The release build type has **no** `signingConfig`, because signing is done after
    | Secret | `ANDROID_KEYSTORE_PASSWORD` | keystore password |
    | Secret | `ANDROID_KEY_ALIAS` | `self-notes` |
    | Secret | `ANDROID_KEY_PASSWORD` | key password |
-   | Variable (optional) | `DEFAULT_SERVER_URL` | server URL pre-filled on the APK login screen, e.g. `https://notes.example.com` |
+   | Variable (optional) | `DEFAULT_SERVER_URL` | server URL pre-filled on the APK login screen, e.g. `https://notes.example.com`. Its host also gets the App Links filter (NOTE-30): share links of that server open in the app once the server sets `ANDROID_CERT_SHA256` (docs/deployment.md). |
 
 4. Delete the `.b64` file. `*.jks` and `*.keystore` are git-ignored.
 

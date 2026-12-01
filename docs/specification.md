@@ -58,6 +58,8 @@ This document defines **what** Self-Notes does. Requirement IDs (`NOTE-3`, `SHAR
 | NOTE-26 | **Make a copy** (note menu): anyone who can read a note gets a new note of their own with the same type and content, the title followed by " (copy)" and their own categories. The copy is not shared, not a favorite, not archived, and starts without history; a locked note's copy stays locked with the same password. The app saves the note first, then opens the copy. |
 | NOTE-27 | **Formatting toolbar** in a text note's editor, in the note's sticky head while editing: bold, italic, strikethrough, heading, bulleted and numbered lists, checkbox, quote, link, inline code and code block. Marks wrap the selection (or a placeholder to type over) and come off when applied again; list, checkbox, heading and quote apply to every selected line, replace another list marker, and come off when every line already has them. The browser's undo (Ctrl+Z) undoes them. |
 | NOTE-28 | **Sub-lists.** A list item can have items under it, up to 4 levels deep, written as nested task items in the Markdown (2 spaces per level). While typing an item, **Tab** moves it one level in and **Shift+Tab** one level out, as do the two level buttons shown on the item (touch screens); an item goes at most one level below the item above it, and takes its own sub-items along. Backspace on an empty sub-item moves it out one level. Enter adds the next item first under an open item that has sub-items, else right after at the same level. Dragging an item moves its sub-items with it, at the level of the place it takes; removing an item brings its sub-items up one level. An item with sub-items has a **chevron** to fold or unfold them; a folded item shows how many are hidden. Folds are saved on the device, per note, and apply in read-only notes too. Checking an item does not check its sub-items. Widgets show sub-items indented. |
+| NOTE-29 | **Share to Self-Notes** (Android): text shared from another app through the system share sheet ("Share", then Self-Notes) becomes a new text note: the shared text is its content (cut at 100,000 characters), the subject, when the app gives one, its title. The note opens in the app, kept as it came (Cancel does not delete it). Signed out, the login page comes first. |
+| NOTE-30 | **Share links open in the app** (Android App Links): a share link `https://<server>/s/<token>` of the build's default server (`DEFAULT_SERVER_URL`) opens in the Android app instead of the browser, once the server lists the app's signing certificate (`ANDROID_CERT_SHA256`, served at `/.well-known/assetlinks.json`). The app then shows the shared note from that server. Without both, links keep opening in the browser. |
 
 ## 4. Categories
 
@@ -136,6 +138,7 @@ Home-screen widgets in the APK. They are native Android code (not the WebView) a
 | WIDGET-10 | Widgets use the colors of the user's current theme. |
 | WIDGET-11 | If the note behind a Note widget is deleted (or in the trash, NOTE-22) or no longer shared with the user, the widget shows "Note unavailable" with a button to pick another note. |
 | WIDGET-12 | Widgets can be resized. Minimum size is 2×2 cells for Note and 3×2 for the list widgets. |
+| WIDGET-13 | **Quick note** widget: two buttons, **Note** and **List**, that open a new text note or a new list in the app, ready to type. It needs no setup and shows no notes; it follows the theme (WIDGET-10). Minimum size 2×1 cells. |
 
 > Widget content is visible to anyone who can see the home screen. That is the user's choice when they place a widget.
 
@@ -162,4 +165,4 @@ Home-screen widgets in the APK. They are native Android code (not the WebView) a
 
 ## 10. Out of scope for v1
 
-These are tracked in the [roadmap](roadmap.md): offline mode, real-time collaborative editing, attachments and images, reminders, Android App Links (opening `/s/…` links in the app), Play Store publishing, iOS, and account deletion from the UI.
+These are tracked in the [roadmap](roadmap.md): offline mode, real-time collaborative editing, attachments and images, reminders, Play Store publishing, iOS, and account deletion from the UI.

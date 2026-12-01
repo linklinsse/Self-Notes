@@ -16,6 +16,7 @@ import { createPrisma } from './db.js';
 import { AccessTokens, type AccessClaims } from './lib/tokens.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { categoryRoutes } from './modules/categories/routes.js';
+import { appLinksRoutes } from './modules/health/app-links.js';
 import { healthRoutes } from './modules/health/routes.js';
 import { noteRoutes } from './modules/notes/routes.js';
 import { purgeTrash } from './modules/notes/service.js';
@@ -127,6 +128,7 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
   }
 
   await app.register(healthRoutes, { prefix: '/api' });
+  await app.register(appLinksRoutes);
   await app.register(
     async (api) => {
       await api.register(authRoutes, { prefix: '/auth' });

@@ -9,12 +9,23 @@ function isPublicPath(path: string): boolean {
   return path === '/api/health' || path.startsWith('/api/v1/auth/') || path.startsWith('/api/v1/shared/');
 }
 
+/** NOTE-30: in the Android app, the server of the share link being shown (see setSharedServer). */
+let sharedServer: string | null = null;
+
+/**
+ * NOTE-30: the Android app opens share links of a server (App Links); their page then talks to
+ * that server. Not used on the web, where the page's own origin is the link's server.
+ */
+export function setSharedServer(origin: string | null): void {
+  sharedServer = origin;
+}
+
 /**
  * Share-link pages always talk to the server that served them (the link's own origin),
  * everything else to the server chosen on the login page.
  */
 function baseUrlFor(path: string): string {
-  return path.startsWith('/api/v1/shared/') ? window.location.origin : platform.getServerUrl();
+  return path.startsWith('/api/v1/shared/') ? (sharedServer ?? window.location.origin) : platform.getServerUrl();
 }
 
 async function send(request: Request): Promise<Response> {

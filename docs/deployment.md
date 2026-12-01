@@ -39,6 +39,7 @@ Then open `PUBLIC_URL` (default http://localhost:9292) and create the first acco
 | `LOG_LEVEL` | `info` | Backend log level |
 | `SHARE_LINK_MAX_FAILURES` | `10` | Unknown share links an IP may request within `SHARE_LINK_BLOCK` before it is blocked for `SHARE_LINK_BLOCK` (NFR-3). `0` disables it. |
 | `SHARE_LINK_BLOCK` | `15m` | Counting window and block duration for the above. |
+| `ANDROID_CERT_SHA256` | empty | NOTE-30: SHA-256 fingerprint of the certificate that signs the Android APK (`AA:BB:…`, 32 pairs; several comma-separated). Served in `/.well-known/assetlinks.json`, so that share links of this server open in the Android app built with this server as `DEFAULT_SERVER_URL`. Empty: the route answers 404 and links open in the browser. See "Android App Links" below. |
 | `TRASH_RETENTION_DAYS` | `7` | Days a deleted note stays in the trash before the server deletes it for good (NOTE-22), 1 to 3650. Checked at startup and every hour. |
 | `RATE_LIMIT` | `true` | The API's rate limits (300 requests per minute per IP, 10 sign-ins or sign-ups). Keep them on; the end-to-end tests turn them off. |
 | `TRUST_PROXY` | `1` | Number of reverse proxies in front of the API, used to find the client IP for rate limiting. `1` = the bundled nginx. Set it to `2` when you add your own HTTPS proxy in front. |
@@ -116,6 +117,20 @@ If the proxy runs as another container, attach it to the compose network and rem
 git pull                      # or check out the tag vX.Y.Z
 docker compose up -d --build  # migrations run automatically when the backend starts
 ```
+
+## Android App Links
+
+Share links (`https://<server>/s/<token>`) can open in the Android app instead of the browser (NOTE-30). Three things are needed:
+
+1. The APK is built with this server as `DEFAULT_SERVER_URL` (repository variable, [release.md](release.md)): its host goes in the app's link filter.
+2. The server lists the APK's signing certificate in `.env`, then `docker compose up -d`:
+
+   ```bash
+   keytool -list -v -keystore release.jks -alias <alias>   # the "SHA256:" line
+   ANDROID_CERT_SHA256=AB:CD:…:EF
+   ```
+
+3. `https://<server>/.well-known/assetlinks.json` is reachable over HTTPS without a redirect (the bundled nginx passes it to the API). Android checks it when the app is installed or updated: install the APK again after setting the variable.
 
 ## Forgotten password
 

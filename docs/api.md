@@ -85,6 +85,12 @@ Base path: **`/api/v1`**. JSON everywhere. In development (`NODE_ENV=development
 |--------|------|-------------|
 | GET 🌐 | `/api/health` | `{ "status": "ok", "name": "Self-Notes", "version": "0.1.0", "registration": true, "trashRetentionDays": 7 }`. Used by the Docker healthcheck, the server URL check on the login page (`name` must be `Self-Notes`; `registration: false` hides sign-up, AUTH-1), Settings → About and the Trash page (`trashRetentionDays`, NOTE-22). |
 
+### Android App Links (NOTE-30)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET 🌐 | `/.well-known/assetlinks.json` | `[{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "app.selfnotes", sha256_cert_fingerprints: [...] } }]` from `ANDROID_CERT_SHA256`. `404` when the variable is empty. At the server's root, not under `/api`. |
+
 ### Auth
 
 | Method | Path | Body | Response |

@@ -12,6 +12,11 @@ if (vMinor > 99 || vPatch > 99) {
     throw new GradleException("VERSION $appVersion: MINOR and PATCH must be <= 99 (versionCode = MAJOR*10000 + MINOR*100 + PATCH)")
 }
 
+// NOTE-30: share links of the build's default server (DEFAULT_SERVER_URL, docs/release.md) open in
+// the app (Android App Links). Without one, the filter names a host that cannot exist.
+def defaultServer = (System.getenv('VITE_DEFAULT_SERVER_URL') ?: '').trim()
+def appLinksHost = defaultServer ==~ /https:\/\/[^\/:]+(:\d+)?\/?/ ? new URI(defaultServer).host : 'app-links.invalid'
+
 android {
     namespace = "app.selfnotes"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -21,6 +26,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionName appVersion
         versionCode vMajor * 10000 + vMinor * 100 + vPatch
+        manifestPlaceholders = [appLinksHost: appLinksHost]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

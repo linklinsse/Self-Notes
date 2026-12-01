@@ -29,6 +29,15 @@ const EnvSchema = z.object({
   SHARE_LINK_BLOCK: duration.default('15m'),
   // NOTE-22: notes stay this many days in the trash, then are deleted for good.
   TRASH_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(7),
+  // NOTE-30: SHA-256 fingerprints of the APK signing certificate(s), comma-separated
+  // (AA:BB:…, 32 bytes), for /.well-known/assetlinks.json. Empty: no App Links.
+  ANDROID_CERT_SHA256: z
+    .string()
+    .default('')
+    .transform((v) => v.split(',').map((f) => f.trim().toUpperCase()).filter(Boolean))
+    .refine((list) => list.every((f) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f)), {
+      message: 'expected SHA-256 fingerprints such as AB:CD:…, 32 pairs, comma-separated',
+    }),
 });
 
 export interface Config {
@@ -53,6 +62,8 @@ export interface Config {
   trustProxy: number;
   /** NOTE-22: days a note stays in the trash before it is deleted for good. */
   trashRetentionDays: number;
+  /** NOTE-30: fingerprints of the APK signing certificate(s); empty when App Links are off. */
+  androidCertSha256: string[];
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -86,5 +97,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     cookieSecure: publicUrl.startsWith('https://'),
     trustProxy: e.TRUST_PROXY,
     trashRetentionDays: e.TRASH_RETENTION_DAYS,
+    androidCertSha256: e.ANDROID_CERT_SHA256,
   };
 }

@@ -6,6 +6,13 @@ The release pipeline copies the section matching [`VERSION`](VERSION) into the G
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-02
+
+### Added
+- **Share to Self-Notes** (NOTE-29, Android): "Share" text from another app to Self-Notes and it becomes a new note, the subject as its title.
+- **Quick note widget** (WIDGET-13, Android): two buttons, Note and List, that open a new note in the app, ready to type.
+- **Share links open in the app** (NOTE-30, Android App Links): links `https://<server>/s/…` of the APK's default server open in the app. The server lists the APK's certificate with the new `ANDROID_CERT_SHA256` variable (served at `/.well-known/assetlinks.json`); the release build reads `DEFAULT_SERVER_URL` for the link host.
+
 ## [0.11.0] - 2026-12-02
 
 ### Added

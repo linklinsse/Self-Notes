@@ -160,7 +160,7 @@ All of it lives in `widget/`, next to `session/`.
 - **Colors of a note:** the Note widget's frame is the color of the note's first category, with the surface tinted 7% with it on top (same tint as the app's cards); chips use black or white text, whichever reads better.
 - **Markdown:** `WidgetMarkdown`, a small Kotlin parser that keeps blocks and line breaks only (WIDGET-5), at most 200 blocks per note. Task items are found exactly like the TypeScript parsers: the three implementations run the same fixtures (`frontend/src/markdown/task-items.fixtures.json`).
 - **Rounded corners:** Android 12+ rounds views itself; on older versions the backgrounds are shape drawables tinted with the theme.
-- **Opening the app:** deep links `selfnotes://notes/{id}` and `selfnotes://notes/new?type=list|text` (intent filter without `BROWSABLE`, so web pages cannot fire them). Capacitor's `App` plugin delivers them through `appUrlOpen`, including the link that launched the app. `src/platform/deepLinks.ts` turns them into routes (`/notes/{id}`, or `/notes/new?type=…`, which creates the note and opens it). Signed out, the route goes through the login page first.
+- **Opening the app:** deep links `selfnotes://notes/{id}` and `selfnotes://notes/new?type=list|text[&title=…&text=…]` (intent filter without `BROWSABLE`, so web pages cannot fire them). **Share to Self-Notes** (NOTE-29): `MainActivity` turns an `ACTION_SEND` of text (`ShareIntents.kt`) into `selfnotes://notes/new?type=text&title=<subject>&text=<text>` before Capacitor sees the intent. **App Links** (NOTE-30): an `autoVerify` filter for `https://<host>/s/*`, `<host>` being the build's `DEFAULT_SERVER_URL` host (`manifestPlaceholders.appLinksHost` in `app/build.gradle`, `app-links.invalid` without one); the page becomes `/s/<token>?server=https://<host>`, and `setSharedServer` (`src/api/client.ts`) points that page's API calls to that server instead of the WebView's origin. Capacitor's `App` plugin delivers them through `appUrlOpen`, including the link that launched the app. `src/platform/deepLinks.ts` turns them into routes (`/notes/{id}`, or `/notes/new?type=…`, which creates the note and opens it). Signed out, the route goes through the login page first.
 - **Theme:** `setWidgetTheme` saves the resolved theme colors natively and copies them into every widget's state, which redraws them without a network call (WIDGET-10).
 - **Signed out** (no refresh token, or refresh rejected with 401): widgets show "Sign in to Self-Notes" (WIDGET-9).
 
@@ -243,7 +243,7 @@ frontend/
 |-------|--------|
 | `/login`, `/register` | Authentication, with the server URL field (AUTH-6) |
 | `/` | Notes grid with **My notes** and **Shared with me** tabs, search, category filter |
-| `/notes/new?type=list\|text` | Creates a note and opens it (target of `selfnotes://notes/new`) |
+| `/notes/new?type=list\|text[&title=…&text=…]` | Creates a note and opens it (target of `selfnotes://notes/new`; `title` and `text` for shared text, NOTE-29) |
 | `/notes/:id` | Note editor (text or checklist) |
 | `/s/:token` | Public shared note (no login) |
 | `/settings` | Profile, password, theme, categories, about |
