@@ -7,7 +7,7 @@ The whole server side runs from [`docker-compose.yml`](../docker-compose.yml):
 | `backend` | built from `backend/Dockerfile` | REST API on `:3000`, with the SQLite database in `/app/db` (the host folder `DB_DIR`, default `./db`). Runs migrations at startup. | `API_PORT` → 3000 (default `127.0.0.1:9191`, host only) |
 | `web` | built from `frontend/Dockerfile` | nginx: serves the front and proxies `/api/*` to `backend` | `APP_PORT` → 80 (default `9292`) |
 
-Startup order is enforced by a healthcheck: `backend` healthy (`/api/health`) → `web`.
+Startup order is enforced by a healthcheck: `backend` healthy (`/api/health`) → `web`. `web` has its own healthcheck (nginx answers on `/`), so `docker compose ps` shows both as healthy.
 
 Compose v2 is required (`docker compose`, from Docker's `docker-compose-plugin` package). The old Python `docker-compose` 1.x cannot read this file.
 
@@ -110,6 +110,10 @@ notes.example.com {
 ```
 
 If the proxy runs as another container, attach it to the compose network and remove the `ports:` mappings.
+
+## Your own changes (`docker-compose.override.yml`)
+
+Leave `docker-compose.yml` as it is, so that `git pull` never conflicts. Values go in `.env`; anything else (labels for autoheal or an auto-updater, container names, networks) goes in `docker-compose.override.yml`, which git ignores and `docker compose` reads automatically on top of `docker-compose.yml`. Check the result with `docker compose config`.
 
 ## Upgrades
 

@@ -1,5 +1,6 @@
 # Self-Notes — full stack: API (SQLite database in ./db) + web front (nginx).
 # Usage:  cp .env.example .env  (edit secrets)  &&  docker compose up -d --build
+# Your own changes (labels, container names…) go in docker-compose.override.yml, ignored by git.
 # Needs Docker Compose v2 ("docker compose"); the old "docker-compose" 1.x cannot read this file.
 # The "web" service serves the front and proxies /api to "backend".
 
@@ -58,3 +59,11 @@ services:
         condition: service_healthy
     ports:
       - "${APP_PORT:-9292}:80"
+    healthcheck:
+      # nginx answers on /. Lets "docker compose ps" (and tools such as autoheal) see it is up.
+      # 127.0.0.1, not localhost: on Alpine "localhost" resolves to ::1 first.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
